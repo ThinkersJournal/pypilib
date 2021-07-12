@@ -1,0 +1,11 @@
+{
+  "_template": "gh:cjolowicz/cookiecutter-hypermodern-python",
+  "author": "Eric Evans",
+  "email": "ciresnave@yahoo.com",
+  "friendly_name": "pypilib",
+  "github_user": "ciresnave",
+  "license": "MIT",
+  "package_name": "pypilib",
+  "project_name": "pypilib",
+  "version": "0.0.1"
+}
