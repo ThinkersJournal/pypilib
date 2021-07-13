@@ -53,12 +53,156 @@ You can install *pypilib* via pip_ from PyPI_:
 .. code:: console
 
    $ pip install pypilib
+   
+Or, alternatively, you can use poetry_ to add it as a dependency:
+
+.. code:: console
+
+   $ poetry add pypilib
 
 
 Usage
 -----
 
-Please see the `Command-line Reference <Usage_>`_ for details.
+Usage is very straightforward.  To retrieve an instance of the Package class containing a package's information you would use get_package().  For example, to retrieve info about pip:
+
+.. code:: console
+
+   >>> a_package = get_package("pip")
+   
+The instance of the Package class (in this case "a_package") has properties that provide a huge variety of information about the package.
+
+.. code:: console
+
+   >>> a_package.data
+   
+All data as returned from PyPi.  Normally, you would never need this yourself.
+
+.. code:: console
+
+   >>> a_package.versions
+   
+A list of versions, sorted by release date.
+
+.. code:: console
+
+   >>> a_package.version_downloads
+   
+A dictionary of version:download_count pairs.
+
+.. code:: console
+
+   >>> a_package.release_info
+   
+A list of all release versions sorted by upload time.
+
+.. code:: console
+
+   >>> a_package.version_dates
+   
+A dictionary of release:date pairs.
+
+.. code:: console
+
+   >>> a_package.downloads
+   
+Total download count.
+
+.. code:: console
+
+   >>> a_package.most_downloaded_version
+   
+A tuple containing the most downloaded version and the number of downloads.
+
+.. code:: console
+
+   >>> a_package.least_downloaded_version
+   
+A tuple containing the least downloaded version and the number of downloads.
+
+.. code:: console
+
+   >>> a_package.average_downloads
+   
+Average number of downloads per version.
+
+.. code:: console
+
+   >>> a_package.author
+   
+The author of the package.
+
+.. code:: console
+
+   >>> a_package.description
+   
+The description of the package.
+
+.. code:: console
+
+   >>> a_package.summary
+   
+A summary about the package.
+
+.. code:: console
+
+   >>> a_package.author_email
+   
+The email address listed for the author of the package.
+
+.. code:: console
+
+   >>> a_package.maintainer
+   
+The maintainer of the package.
+
+.. code:: console
+
+   >>> a_package.maintainer_email
+   
+The email address listed for the maintainer of the package.
+
+.. code:: console
+
+   >>> a_package.license
+   
+The license of the package.
+
+.. code:: console
+
+   >>> a_package.downloads_last_day
+   
+The number of downloads in the last day.
+
+.. code:: console
+
+   >>> a_package.downloads_last_week
+   
+The number of downloads in the last week.
+
+.. code:: console
+
+   >>> a_package.downloads_last_month
+   
+The number of downloads in the last month.
+
+.. code:: console
+
+   >>> a_package.package_url
+   
+The package URL.
+
+.. code:: console
+
+   >>> a_package.home_page
+   
+The package's home page.
+
+.. code:: console
+
+   >>> a_package.docs_url
+   
+The package's docs URL.
 
 
 Contributing
@@ -97,7 +241,7 @@ This project was generated from `@cjolowicz`_'s `Hypermodern Python Cookiecutter
 .. _PyPI: https://pypi.org/
 .. _Hypermodern Python Cookiecutter: https://github.com/cjolowicz/cookiecutter-hypermodern-python
 .. _file an issue: https://github.com/ciresnave/pypilib/issues
+.. _poetry: https://python-poetry.org/
 .. _pip: https://pip.pypa.io/
 .. github-only
 .. _Contributor Guide: CONTRIBUTING.rst
-.. _Usage: https://pypilib.readthedocs.io/en/latest/usage.html
