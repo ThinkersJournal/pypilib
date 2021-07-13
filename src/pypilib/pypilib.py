@@ -46,7 +46,7 @@ class NotFoundError(Exception):
 
 class Package(object):
 
-    def __init__(self, name" str, client=None, pypi_url: str = DEFAULT_PYPI):
+    def __init__(self, name: str, client=None, pypi_url: str = DEFAULT_PYPI):
         self.client = client or requests.Session()
         self.name = name
         self.url = '{pypi_url}/{name}/json'.format(pypi_url=pypi_url,
