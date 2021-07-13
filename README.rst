@@ -85,10 +85,14 @@ please `file an issue`_ along with a detailed description.
 Credits
 -------
 
+A lot of the code that wraps PyPi's API was copied from `@sloria`_'s `pypi_cli`_.  If you need a command line interface to PyPi, give his a shot.
+
 This project was generated from `@cjolowicz`_'s `Hypermodern Python Cookiecutter`_ template.
 
 .. _@cjolowicz: https://github.com/cjolowicz
 .. _Cookiecutter: https://github.com/audreyr/cookiecutter
+.. _@sloria: https://github.com/sloria
+.. _pypi_cli: https://github.com/sloria/pypi-cli
 .. _MIT license: https://opensource.org/licenses/MIT
 .. _PyPI: https://pypi.org/
 .. _Hypermodern Python Cookiecutter: https://github.com/cjolowicz/cookiecutter-hypermodern-python
