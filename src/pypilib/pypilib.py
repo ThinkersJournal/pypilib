@@ -12,6 +12,7 @@
 """
 from __future__ import division
 import re
+from typing import Callable
 from functools import cached_property
 from collections import OrderedDict
 import pydantic
@@ -24,7 +25,7 @@ PYPI_RE = re.compile('''^(?:(?P<pypi>https?://[^/]+/pypi)/)?
                         (?:/(?P<version>[-A-Za-z0-9.]+))?$''', re.X)
 
 
-def get_package(name_or_url: str, client=None) -> Package:
+def get_package(name_or_url: str, client: Callable = None) -> Union(Package, None):
     m = PYPI_RE.match(name_or_url)
     if not m:
         return None
@@ -46,7 +47,7 @@ class NotFoundError(Exception):
 
 class Package(object):
 
-    def __init__(self, name: str, client=None, pypi_url: str = DEFAULT_PYPI):
+    def __init__(self, name: str, client: Callable = None, pypi_url: str = DEFAULT_PYPI):
         self.client = client or requests.Session()
         self.name = name
         self.url = '{pypi_url}/{name}/json'.format(pypi_url=pypi_url,
