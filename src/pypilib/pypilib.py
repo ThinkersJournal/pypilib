@@ -14,7 +14,7 @@ from __future__ import division
 import re
 from functools import cached_property
 from collections import OrderedDict
-
+import pydantic
 import requests
 from dateutil.parser import parse as dateparse
 
@@ -24,7 +24,7 @@ PYPI_RE = re.compile('''^(?:(?P<pypi>https?://[^/]+/pypi)/)?
                         (?:/(?P<version>[-A-Za-z0-9.]+))?$''', re.X)
 
 
-def get_package(name_or_url, client=None):
+def get_package(name_or_url: str, client=None) -> Package:
     m = PYPI_RE.match(name_or_url)
     if not m:
         return None
@@ -46,26 +46,26 @@ class NotFoundError(Exception):
 
 class Package(object):
 
-    def __init__(self, name, client=None, pypi_url=DEFAULT_PYPI):
+    def __init__(self, name" str, client=None, pypi_url: str = DEFAULT_PYPI):
         self.client = client or requests.Session()
         self.name = name
         self.url = '{pypi_url}/{name}/json'.format(pypi_url=pypi_url,
                                                    name=name)
 
     @cached_property
-    def data(self):
+    def data(self) -> str:
         resp = self.client.get(self.url)
         if resp.status_code == 404:
             raise NotFoundError('Package not found')
         return resp.json()
 
     @cached_property
-    def versions(self):
+    def versions(self) -> list:
         """Return a list of versions, sorted by release datae."""
         return [k for k, v in self.release_info]
 
     @cached_property
-    def version_downloads(self):
+    def version_downloads(self) -> dict:
         """Return a dictionary of version:download_count pairs."""
         ret = OrderedDict()
         for release, info in self.release_info:
@@ -74,7 +74,7 @@ class Package(object):
         return ret
 
     @property
-    def release_info(self):
+    def release_info(self) -> list:
         release_info = self.data['releases']
         # filter out any versions that have no releases
         filtered = [(ver, releases) for ver, releases in release_info.items()
@@ -83,7 +83,7 @@ class Package(object):
         return sorted(filtered, key=lambda x: x[1][0]['upload_time'])
 
     @cached_property
-    def version_dates(self):
+    def version_dates(self) -> dict:
         ret = OrderedDict()
         for release, info in self.release_info:
             if info:
@@ -92,14 +92,14 @@ class Package(object):
         return ret
 
     @cached_property
-    def downloads(self):
+    def downloads(self) -> tuple:
         """Total download count.
         :return: A tuple of the form (version, n_downloads)
         """
         return sum(self.version_downloads.values())
 
     @cached_property
-    def max_version(self):
+    def max_version(self) -> tuple:
         """Version with the most downloads.
         :return: A tuple of the form (version, n_downloads)
         """
@@ -109,7 +109,7 @@ class Package(object):
         return max(data.items(), key=lambda item: item[1])
 
     @cached_property
-    def min_version(self):
+    def min_version(self) -> str:
         """Version with the fewest downloads."""
         data = self.version_downloads
         if not data:
@@ -117,61 +117,61 @@ class Package(object):
         return min(data.items(), key=lambda item: item[1])
 
     @cached_property
-    def average_downloads(self):
+    def average_downloads(self) -> float:
         """Average number of downloads."""
         return int(self.downloads / len(self.versions))
 
     @property
-    def author(self):
+    def author(self) -> str:
         return self.data['info'].get('author')
 
     @property
-    def description(self):
+    def description(self) -> str:
         return self.data['info'].get('description')
 
     @property
-    def summary(self):
+    def summary(self) -> str:
         return self.data['info'].get('summary')
 
     @property
-    def author_email(self):
+    def author_email(self) -> str:
         return self.data['info'].get('author_email')
 
     @property
-    def maintainer(self):
+    def maintainer(self) -> str:
         return self.data['info'].get('maintainer')
 
     @property
-    def maintainer_email(self):
+    def maintainer_email(self) -> str:
         return self.data['info'].get('maintainer_email')
 
     @property
-    def license(self):
+    def license(self) -> str:
         return self.data['info'].get('license')
 
     @property
-    def downloads_last_day(self):
+    def downloads_last_day(self) -> int:
         return self.data['info']['downloads']['last_day']
 
     @property
-    def downloads_last_week(self):
+    def downloads_last_week(self) -> int:
         return self.data['info']['downloads']['last_week']
 
     @property
-    def downloads_last_month(self):
+    def downloads_last_month(self) -> int:
         return self.data['info']['downloads']['last_month']
 
     @property
-    def package_url(self):
+    def package_url(self) -> str:
         return self.data['info']['package_url']
 
     @property
-    def home_page(self):
+    def home_page(self) -> str:
         return self.data['info'].get('home_page')
 
     @property
-    def docs_url(self):
+    def docs_url(self) -> str:
         return self.data['info'].get('docs_url')
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return '<Package(name={0!r})>'.format(self.name)
