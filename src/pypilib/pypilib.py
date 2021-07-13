@@ -12,7 +12,7 @@
 """
 from __future__ import division
 import re
-from typing import Callable, Union, Dict, Tuple
+from typing import Callable, Union, Dict, Tuple, Any
 from functools import cached_property
 from collections import OrderedDict
 import pydantic
@@ -54,7 +54,7 @@ class Package(object):
                                                    name=name)
 
     @cached_property
-    def data(self) -> Dict:
+    def data(self) -> Dict[Union[str, bytes], Any]:
         resp = self.client.get(self.url)
         if resp.status_code == 404:
             raise NotFoundError('Package not found')
