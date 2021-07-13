@@ -38,7 +38,10 @@ def get_package(name_or_url: str, client: requests.sessions.Session) -> Union[Pa
 # #############
 
 
-class NotFoundError(Exception):
+class PackageError(Exception):
+    pass
+
+class NotFoundError(PackageError):
     pass
 
 
@@ -58,7 +61,10 @@ class Package(object):
         resp = self.client.get(self.url)
         if resp.status_code == 404:
             raise NotFoundError('Package not found')
-        return resp.json()
+        retval = resp.json()
+        if(isinstance(retval, dict)):
+            return retval
+        raise PackageError("SimpleJSON unable to parse package data")        
 
     @cached_property
     def versions(self) -> list:
