@@ -12,7 +12,7 @@
 """
 from __future__ import division
 import re
-from typing import Callable, Union, Dict, Tuple, Any
+from typing import Callable, Union, Dict, Tuple, Any, List
 from functools import cached_property
 from collections import OrderedDict
 import pydantic
@@ -49,6 +49,7 @@ class NotFoundError(PackageError):
 # ###########
 
 class Package(object):
+    """Package retrieves and contains all data from PyPi about a package."""
 
     def __init__(self, name: str, client: requests.sessions.Session, pypi_url: str = DEFAULT_PYPI):
         self.client = client or requests.Session()
@@ -58,6 +59,7 @@ class Package(object):
 
     @cached_property
     def data(self) -> Dict[Union[str, bytes], Any]:
+        """data is a dict that contains all data about a package from PyPi in JSON form."""
         resp = self.client.get(self.url)
         if resp.status_code == 404:
             raise NotFoundError('Package not found')
@@ -67,13 +69,13 @@ class Package(object):
         raise PackageError("SimpleJSON unable to parse package data")        
 
     @cached_property
-    def versions(self) -> list:
-        """Return a list of versions, sorted by release datae."""
+    def versions(self) -> List[Union[str, bytes]]:
+        """versions is a list of the versions of the package available on PyPi."""
         return [k for k, v in self.release_info]
 
     @cached_property
-    def version_downloads(self) -> dict:
-        """Return a dictionary of version:download_count pairs."""
+    def version_downloads(self) -> OrderedDict[str, Any]:
+        """version_downloads is an OrderedDict containing each version associated with its number of downloads."""
         ret = OrderedDict()
         for release, info in self.release_info:
             download_count = sum(file_['downloads'] for file_ in info)
@@ -81,7 +83,8 @@ class Package(object):
         return ret
 
     @property
-    def release_info(self) -> list:
+    def release_info(self) -> List[Tuple[str, Any]]:
+        """release_info is a list containing tuples with each release's name and the associated release info."""
         release_info = self.data['releases']
         # filter out any versions that have no releases
         filtered = [(ver, releases) for ver, releases in release_info.items()
@@ -90,7 +93,8 @@ class Package(object):
         return sorted(filtered, key=lambda x: x[1][0]['upload_time'])
 
     @cached_property
-    def version_dates(self) -> dict:
+    def release_dates(self) -> OrderedDict[str, Any]:
+        """release_dates is an OrderedDict containing each release and the date it was uploaded."""
         ret = OrderedDict()
         for release, info in self.release_info:
             if info:
@@ -100,84 +104,93 @@ class Package(object):
 
     @cached_property
     def downloads(self) -> int:
-        """Total download count.
-        :return: A tuple of the form (version, n_downloads)
-        """
+        """downloads is an int containing the total number of downloads."""
         return sum(self.version_downloads.values())
 
     @cached_property
-    def max_version(self) -> tuple:
-        """Version with the most downloads.
-        :return: A tuple of the form (version, n_downloads)
-        """
+    def max_downloads_version(self) -> Tuple[Union[str, None], int]:
+        """max_downloads_version is a tuple containing the version with the most downloads and how many downloads it has."""
         data = self.version_downloads
         if not data:
             return None, 0
         return max(data.items(), key=lambda item: item[1])
 
     @cached_property
-    def min_version(self) -> Tuple[Union[str, None], int]:
-        """Version with the fewest downloads."""
+    def min_downloads_version(self) -> Tuple[Union[str, None], int]:
+        """min_downlods_version is a tuple containing the version with the least downloads and how many downloads it has."""
         data = self.version_downloads
         if not data:
             return (None, 0)
         return min(data.items(), key=lambda item: item[1])
 
     @cached_property
-    def average_downloads(self) -> float:
-        """Average number of downloads."""
+    def average_downloads_per_version(self) -> int:
+        """average_downloads_per_version is an int containing the average number of downloads per version."""
         return int(self.downloads / len(self.versions))
 
     @property
     def author(self) -> str:
+        """author is a string containing the author's name."""
         return self.data['info'].get('author')
 
     @property
     def description(self) -> str:
+        """description is a string containing the description of the package."""
         return self.data['info'].get('description')
 
     @property
     def summary(self) -> str:
+        """summary is a string containing the summary of the package."""
         return self.data['info'].get('summary')
 
     @property
     def author_email(self) -> str:
+        """author_email is a string containing the author's email."""
         return self.data['info'].get('author_email')
 
     @property
     def maintainer(self) -> str:
+        """maintainer is a string containing the maintainer's name."""
         return self.data['info'].get('maintainer')
 
     @property
     def maintainer_email(self) -> str:
+        """maintainer_email is a string containing the maintainer's email."""
         return self.data['info'].get('maintainer_email')
 
     @property
     def license(self) -> str:
+        """license is a string stating the license the package is under."""
         return self.data['info'].get('license')
 
     @property
     def downloads_last_day(self) -> int:
+        """downloads_last_day is an int containing the number of downloads in the last day."""
         return self.data['info']['downloads']['last_day']
 
     @property
     def downloads_last_week(self) -> int:
+        """downloads_last_week is an int containing the number of downloads in the last week."""
         return self.data['info']['downloads']['last_week']
 
     @property
     def downloads_last_month(self) -> int:
+        """downloads_last_month is an int containing the number of downloads in the last month."""
         return self.data['info']['downloads']['last_month']
 
     @property
     def package_url(self) -> str:
+        """package_url is a string containing the package's URL."""
         return self.data['info']['package_url']
 
     @property
     def home_page(self) -> str:
+        """home_page is a string containing the package's home page."""
         return self.data['info'].get('home_page')
 
     @property
     def docs_url(self) -> str:
+        """docs_url is a string containing the URL for the package's docs."""
         return self.data['info'].get('docs_url')
 
     def __repr__(self) -> str:
