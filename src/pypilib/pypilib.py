@@ -79,8 +79,7 @@ class Package:
         client: requests.sessions.Session = DEFAULT_CLIENT,
         pypi_url: str = DEFAULT_PYPI,
     ):
-        """
-        __init__ populates a new Package class from PyPi.
+        """__init__ populates a new Package class from PyPi.
 
         :param name_or_url: Name of package or url of package.
         :type name_or_url: str
