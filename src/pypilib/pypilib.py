@@ -1,16 +1,23 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-    pypilib
-    ~~~~~~~
-    Provides Python code to work with the Python Package Index (PyPi).
-    :copyright: (c) 2021 by Eric Evans.
-    :license: MIT, see LICENSE for more details.
+pypilib - Provides Python code to work with the Python Package Index (PyPi).
 
-    Much of the inspiration for this came from Steven Loria's pypi_cli.
-    As a result, much of the __init__() code for the Package class is from pypi_cli which is:
-    :copyright: (c) 2014 by Steven Loria.
-    :license: MIT, see LICENSE for more details.
+Searching for a package to access PyPi I was shocked to find that there wasn't
+one available on PyPi.  The closest I found was pypi_cli which provided a
+command line interface to PyPi.  Using pypi_cli as a starting reference, I
+build pypilib to fill in this seemingly obvious omission in the python
+ecosystem.
+
+:copyright: (c) 2021 by Eric Evans.
+:license: MIT, see LICENSE for more details.
+
+Much of the inspiration for this came from Steven Loria's pypi_cli.
+As a result, much of the __init__() code for the Package class is from pypi_cli
+which is:
+
+:copyright: (c) 2014 by Steven Loria.
+:license: MIT, see LICENSE for more details.
 """
 from __future__ import division
 
@@ -41,10 +48,14 @@ TIMEOUT = 5
 
 
 class PackageError(Exception):
+    """
+    PackageError is a generic exception class for any package related error.
+    """
     pass
 
 
 class NotFoundError(PackageError):
+    """NotFoundError is a PackageError for packages that don't exist."""
     pass
 
 
@@ -90,11 +101,11 @@ class Package:
         raise PackageError("SimpleJSON unable to parse package data")
 
     def versions(self) -> List[str]:
-        """versions returns a list of the versions of the package available on PyPi."""
+        """versions returns a list of versions of the package on PyPi."""
         return list(self.releases.keys())
 
     def version_downloads(self) -> OrderedDict[str, int]:
-        """version_downloads returns an OrderedDict containing each version associated with its number of downloads."""
+        """version_downloads returns an OrderedDict of version:downloads."""
         ret = OrderedDict()
         for release_name in self.versions():
             download_count = self.releases[release_name]["downloads"]
@@ -103,7 +114,7 @@ class Package:
         return ret
 
     def release_dates(self) -> OrderedDict[str, datetime]:
-        """release_dates returns an OrderedDict containing each release and the date it was uploaded."""
+        """release_dates returns an OrderedDict of release_name:upload_date."""
         ret = OrderedDict()
         for release_name in self.releases.keys():
             upload_time = self.releases[release_name]["upload_time"]
@@ -112,24 +123,24 @@ class Package:
         return ret
 
     def downloads(self) -> int:
-        """downloads returns an int containing the total number of downloads."""
+        """downloads returns an int of the total number of downloads."""
         return sum(self.version_downloads().values())
 
     def max_downloads_version(self) -> Tuple[Union[str, None], int]:
-        """max_downloads_version is a tuple containing the version with the most downloads and how many downloads it has."""
+        """max_downloads_version returns a tuple of version:downloads."""
         data = self.version_downloads()
         if not data:
             return None, 0
         return max(data.items(), key=lambda item: item[1])
 
     def min_downloads_version(self) -> Tuple[Union[str, None], int]:
-        """min_downlods_version returns a tuple containing the version with the least downloads and how many downloads it has."""
+        """min_downloads_version returns a tuple of version:downloads."""
         if not self.version_downloads():
             return (None, 0)
         return min(self.version_downloads().items(), key=lambda item: item[1])
 
     def average_downloads_per_version(self) -> int:
-        """average_downloads_per_version returns an int containing the average number of downloads per version."""
+        """average_downloads_per_version returns the average downloads."""
         return int(self.downloads() / len(self.versions()))
 
     def author(self) -> str:
@@ -140,7 +151,7 @@ class Package:
         return ""
 
     def description(self) -> str:
-        """description returns a string containing the description of the package."""
+        """description returns a string containing the package description."""
         description = self.info["description"]
         if isinstance(description, str):
             return description
@@ -168,21 +179,21 @@ class Package:
         return ""
 
     def maintainer_email(self) -> str:
-        """maintainer_email returns a string containing the maintainer's email."""
+        """maintainer_email returns a string containing maintainer's email."""
         maintainer_email = self.info["maintainer_email"]
         if isinstance(maintainer_email, str):
             return maintainer_email
         return ""
 
     def license(self) -> str:
-        """license returns a string stating the license the package is under."""
+        """license returns a string stating the license of the package."""
         license = self.info["license"]
         if isinstance(license, str):
             return license
         return ""
 
     def downloads_last_day(self) -> int:
-        """downloads_last_day returns an int containing the number of downloads in the last day."""
+        """downloads_last_day returns the number of downloads today."""
         downloads = self.info["downloads"]
         if isinstance(downloads, dict):
             downloads_last_day = downloads["last_day"]
@@ -191,7 +202,7 @@ class Package:
         return 0
 
     def downloads_last_week(self) -> int:
-        """downloads_last_week returns an int containing the number of downloads in the last week."""
+        """downloads_last_week returns the downloads in the last week."""
         downloads = self.info["downloads"]
         if isinstance(downloads, dict):
             downloads_last_week = downloads["last_week"]
@@ -200,7 +211,7 @@ class Package:
         return 0
 
     def downloads_last_month(self) -> int:
-        """downloads_last_month returns an int containing the number of downloads in the last month."""
+        """downloads_last_month returns the downloads in the last month."""
         downloads = self.info["downloads"]
         if isinstance(downloads, dict):
             downloads_last_month = downloads["last_month"]
@@ -223,7 +234,7 @@ class Package:
         return ""
 
     def docs_url(self) -> str:
-        """docs_url returns a string containing the URL for the package's docs."""
+        """docs_url returns a string of the URL for the package's docs."""
         docs_url = self.info["docs_url"]
         if isinstance(docs_url, str):
             return docs_url
