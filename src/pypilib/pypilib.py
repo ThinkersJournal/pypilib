@@ -49,11 +49,13 @@ TIMEOUT = 5
 
 class PackageError(Exception):
     """PackageError - generic exception class for any package related error."""
+
     pass
 
 
 class NotFoundError(PackageError):
     """NotFoundError is a PackageError for packages that don't exist."""
+
     pass
 
 

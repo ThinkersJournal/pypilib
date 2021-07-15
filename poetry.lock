@@ -1016,8 +1016,8 @@ tests = ["codecov", "scikit-build", "cmake", "ninja", "pybind11", "pytest", "pyt
 
 [metadata]
 lock-version = "1.1"
-python-versions = "^3.9.6"
-content-hash = "a2ba00d5d6bbda5efb8e6d4829eed56158f4d81d987496565a939797d008a4d3"
+python-versions = "^3.9.5"
+content-hash = "a421176538212398f43bedba8c68bb7445f8d7074b49153bb71c63c4fcdf6c37"
 
 [metadata.files]
 alabaster = [
