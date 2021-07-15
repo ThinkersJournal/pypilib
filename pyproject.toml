@@ -9,9 +9,6 @@ homepage = "https://github.com/ciresnave/pypilib"
 repository = "https://github.com/ciresnave/pypilib"
 documentation = "https://pypilib.readthedocs.io"
 classifiers = [
-    "Programming Language :: Python :: 3.6",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
 ]
 
@@ -19,7 +16,7 @@ classifiers = [
 Changelog = "https://github.com/ciresnave/pypilib/releases"
 
 [tool.poetry.dependencies]
-python = "^3.6.1"
+python = "^3.9.6"
 click = "^8.0.1"
 requests = "^2.25.1"
 python-dateutil = "^2.8.1"
