@@ -39,6 +39,7 @@ PYPI_RE = re.compile(
                         (?:/(?P<version>[-A-Za-z0-9.]+))?$""",
     re.X,
 )
+DEFAULT_CLIENT = requests.Session()
 TIMEOUT = 5
 
 
@@ -75,7 +76,7 @@ class Package:
     def __init__(
         self,
         name_or_url: str,
-        client: requests.sessions.Session = requests.Session(),
+        client: requests.sessions.Session = DEFAULT_CLIENT,
         pypi_url: str = DEFAULT_PYPI,
     ):
         """
