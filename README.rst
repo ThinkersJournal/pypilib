@@ -64,143 +64,137 @@ Or, alternatively, you can use poetry_ to add it as a dependency:
 Usage
 -----
 
-Usage is very straightforward.  To retrieve an instance of the Package class containing a package's information you would use get_package().  For example, to retrieve info about pip:
+Usage is very straightforward.  To retrieve an instance of the Package class containing a package's information you would create an instance of the Package class.  For example, to retrieve info about pip:
 
 .. code:: console
 
-   >>> a_package = get_package("pip")
+   >>> a_package = Package("pip")
    
-The instance of the Package class (in this case "a_package") has properties that provide a huge variety of information about the package.
+The instance of the Package class (in this case "a_package") has helper functions that provide a huge variety of information about the package:
 
 .. code:: console
 
-   >>> a_package.data
-   
-All data as returned from PyPi.  Normally, you would never need this yourself.
-
-.. code:: console
-
-   >>> a_package.versions
+   >>> a_package.versions()
    
 A list of versions, sorted by release date.
 
 .. code:: console
 
-   >>> a_package.version_downloads
+   >>> a_package.version_downloads()
    
 A dictionary of version:download_count pairs.
 
 .. code:: console
 
-   >>> a_package.release_info
+   >>> a_package.release_info()
    
 A list of all release versions sorted by upload time.
 
 .. code:: console
 
-   >>> a_package.version_dates
+   >>> a_package.version_dates()
    
 A dictionary of release:date pairs.
 
 .. code:: console
 
-   >>> a_package.downloads
+   >>> a_package.downloads()
    
 Total download count.
 
 .. code:: console
 
-   >>> a_package.most_downloaded_version
+   >>> a_package.most_downloaded_version()
    
 A tuple containing the most downloaded version and the number of downloads.
 
 .. code:: console
 
-   >>> a_package.least_downloaded_version
+   >>> a_package.least_downloaded_version()
    
 A tuple containing the least downloaded version and the number of downloads.
 
 .. code:: console
 
-   >>> a_package.average_downloads
+   >>> a_package.average_downloads()
    
 Average number of downloads per version.
 
 .. code:: console
 
-   >>> a_package.author
+   >>> a_package.author()
    
 The author of the package.
 
 .. code:: console
 
-   >>> a_package.description
+   >>> a_package.description()
    
 The description of the package.
 
 .. code:: console
 
-   >>> a_package.summary
+   >>> a_package.summary()
    
 A summary about the package.
 
 .. code:: console
 
-   >>> a_package.author_email
+   >>> a_package.author_email()
    
 The email address listed for the author of the package.
 
 .. code:: console
 
-   >>> a_package.maintainer
+   >>> a_package.maintainer()
    
 The maintainer of the package.
 
 .. code:: console
 
-   >>> a_package.maintainer_email
+   >>> a_package.maintainer_email()
    
 The email address listed for the maintainer of the package.
 
 .. code:: console
 
-   >>> a_package.license
+   >>> a_package.license()
    
 The license of the package.
 
 .. code:: console
 
-   >>> a_package.downloads_last_day
+   >>> a_package.downloads_last_day()
    
 The number of downloads in the last day.
 
 .. code:: console
 
-   >>> a_package.downloads_last_week
+   >>> a_package.downloads_last_week()
    
 The number of downloads in the last week.
 
 .. code:: console
 
-   >>> a_package.downloads_last_month
+   >>> a_package.downloads_last_month()
    
 The number of downloads in the last month.
 
 .. code:: console
 
-   >>> a_package.package_url
+   >>> a_package.package_url()
    
 The package URL.
 
 .. code:: console
 
-   >>> a_package.home_page
+   >>> a_package.home_page()
    
 The package's home page.
 
 .. code:: console
 
-   >>> a_package.docs_url
+   >>> a_package.docs_url()
    
 The package's docs URL.
 
@@ -229,7 +223,7 @@ please `file an issue`_ along with a detailed description.
 Credits
 -------
 
-A lot of the code that wraps PyPi's API was copied from `@sloria`_'s `pypi_cli`_.  If you need a command line interface to PyPi, give his a shot.
+A lot of the code for retrieving packages from PyPi was copied from `@sloria`_'s `pypi_cli`_.  If you need a command line interface to PyPi, give his a shot.
 
 This project was generated from `@cjolowicz`_'s `Hypermodern Python Cookiecutter`_ template.
 
