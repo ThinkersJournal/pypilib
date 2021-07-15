@@ -17,9 +17,6 @@ from __future__ import division
 import re
 from collections import OrderedDict
 from datetime import datetime
-from functools import cached_property
-from typing import Any
-from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Tuple
@@ -64,7 +61,7 @@ class Package:
 
     info: Dict[str, Union[str, List[str], Dict[str, Union[int, str]]]]
     last_serial: int
-    releases: OrderedDict[str, Package.Release]
+    releases: OrderedDict[str, Release]
     urls: List[Dict[str, Union[str, Dict[str, str], int, bool]]]
 
     def __init__(
