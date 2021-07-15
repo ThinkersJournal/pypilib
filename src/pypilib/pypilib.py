@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-pypilib - Provides Python code to work with the Python Package Index (PyPi).
+"""pypilib - Provides Python code to work with the Python Package Index (PyPi).
 
 Searching for a package to access PyPi I was shocked to find that there wasn't
 one available on PyPi.  The closest I found was pypi_cli which provided a
@@ -48,9 +47,7 @@ TIMEOUT = 5
 
 
 class PackageError(Exception):
-    """
-    PackageError is a generic exception class for any package related error.
-    """
+    """PackageError - generic exception class for any package related error."""
     pass
 
 
@@ -78,18 +75,29 @@ class Package:
     def __init__(
         self,
         name_or_url: str,
-        client: requests.sessions.Session,
+        client: requests.sessions.Session = requests.Session(),
         pypi_url: str = DEFAULT_PYPI,
     ):
+        """
+        __init__ populates a new Package class from PyPi.
+
+        :param name_or_url: Name of package or url of package.
+        :type name_or_url: str
+        :param client: A requests Session, defaults to requests.Session()
+        :type client: requests.sessions.Session, optional
+        :param pypi_url: PyPi URL, defaults to https://pypi.python.org/pypi
+        :type pypi_url: str, optional
+        :raises NotFoundError: when package isn't found.
+        :raises PackageError: when there is an unknown package error.
+        """
         m = PYPI_RE.match(name_or_url)
         if not m:
             return None
         pypi_url = m.group("pypi") or DEFAULT_PYPI
         name = m.group("name")
-        httpclient = client or requests.Session()
         self.name: str = name
         url = "{pypi_url}/{name}/json".format(pypi_url=pypi_url, name=name)
-        resp = httpclient.get(url, timeout=TIMEOUT)
+        resp = client.get(url, timeout=TIMEOUT)
         if resp.status_code == 404:
             raise NotFoundError("Package not found")
         data = resp.json()
@@ -241,4 +249,5 @@ class Package:
         return ""
 
     def __repr__(self) -> str:
+        """Returns a string detailing which package this is."""
         return "<Package(name={0!r})>".format(self.name)
