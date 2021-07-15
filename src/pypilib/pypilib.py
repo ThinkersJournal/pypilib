@@ -13,19 +13,29 @@
     :license: MIT, see LICENSE for more details.
 """
 from __future__ import division
+
 import re
-from typing import Callable, Union, Dict, Tuple, Any, List
-from functools import cached_property
 from collections import OrderedDict
 from datetime import datetime
+from functools import cached_property
+from typing import Any
+from typing import Callable
+from typing import Dict
+from typing import List
+from typing import Tuple
+from typing import Union
+
 import pydantic
 import requests
 from dateutil.parser import parse as dateparse
 
-DEFAULT_PYPI = 'https://pypi.python.org/pypi'
-PYPI_RE = re.compile('''^(?:(?P<pypi>https?://[^/]+/pypi)/)?
+DEFAULT_PYPI = "https://pypi.python.org/pypi"
+PYPI_RE = re.compile(
+    """^(?:(?P<pypi>https?://[^/]+/pypi)/)?
                         (?P<name>[-A-Za-z0-9_.]+)
-                        (?:/(?P<version>[-A-Za-z0-9.]+))?$''', re.X)
+                        (?:/(?P<version>[-A-Za-z0-9.]+))?$""",
+    re.X,
+)
 TIMEOUT = 5
 
 
@@ -36,6 +46,7 @@ TIMEOUT = 5
 class PackageError(Exception):
     pass
 
+
 class NotFoundError(PackageError):
     pass
 
@@ -43,42 +54,44 @@ class NotFoundError(PackageError):
 # Warehouse(PyPi) JSON API Wrapper
 # ################################
 
+
 @pydantic.dataclasses.dataclass
-class Package():
+class Package:
     """Package retrieves and contains all data from PyPi about a package."""
-    
+
     # Create alias for the dict needed to store individual release data
     Release = dict[str, Union[str, dict[str, dict[str, int]], int, bool]]
-    
-
 
     info: Dict[str, Union[str, List[str], Dict[str, Union[int, str]]]]
     last_serial: int
     releases: OrderedDict[str, Package.Release]
     urls: List[Dict[str, Union[str, Dict[str, str], int, bool]]]
 
-    def __init__(self, name_or_url: str, client: requests.sessions.Session, pypi_url: str = DEFAULT_PYPI):
+    def __init__(
+        self,
+        name_or_url: str,
+        client: requests.sessions.Session,
+        pypi_url: str = DEFAULT_PYPI,
+    ):
         m = PYPI_RE.match(name_or_url)
         if not m:
             return None
-        pypi_url = m.group('pypi') or DEFAULT_PYPI
-        name = m.group('name')
+        pypi_url = m.group("pypi") or DEFAULT_PYPI
+        name = m.group("name")
         httpclient = client or requests.Session()
         self.name: str = name
-        url = '{pypi_url}/{name}/json'.format(pypi_url=pypi_url,
-                                                   name=name)
+        url = "{pypi_url}/{name}/json".format(pypi_url=pypi_url, name=name)
         resp = httpclient.get(url, timeout=TIMEOUT)
         if resp.status_code == 404:
-            raise NotFoundError('Package not found')
+            raise NotFoundError("Package not found")
         data = resp.json()
-        if(isinstance(data, dict)):
+        if isinstance(data, dict):
             self.info = data["info"]
             self.last_serial = data["last_serial"]
             self.releases = data["releases"]
             self.urls = data["urls"]
-        raise PackageError("SimpleJSON unable to parse package data") 
+        raise PackageError("SimpleJSON unable to parse package data")
 
-        
     def versions(self) -> List[str]:
         """versions returns a list of the versions of the package available on PyPi."""
         return list(self.releases.keys())
@@ -125,97 +138,97 @@ class Package():
     def author(self) -> str:
         """author returns a string containing the author's name."""
         author = self.info["author"]
-        if(isinstance(author, str)):
+        if isinstance(author, str):
             return author
         return ""
 
     def description(self) -> str:
         """description returns a string containing the description of the package."""
         description = self.info["description"]
-        if(isinstance(description, str)):
+        if isinstance(description, str):
             return description
         return ""
 
     def summary(self) -> str:
         """summary returns a string containing the summary of the package."""
         summary = self.info["summary"]
-        if(isinstance(summary, str)):
+        if isinstance(summary, str):
             return summary
         return ""
 
     def author_email(self) -> str:
         """author_email returns a string containing the author's email."""
         author_email = self.info["author_email"]
-        if(isinstance(author_email, str)):
+        if isinstance(author_email, str):
             return author_email
         return ""
-    
+
     def maintainer(self) -> str:
         """maintainer returns a string containing the maintainer's name."""
         maintainer = self.info["maintainer"]
-        if(isinstance(maintainer, str)):
+        if isinstance(maintainer, str):
             return maintainer
         return ""
 
     def maintainer_email(self) -> str:
         """maintainer_email returns a string containing the maintainer's email."""
         maintainer_email = self.info["maintainer_email"]
-        if(isinstance(maintainer_email, str)):
+        if isinstance(maintainer_email, str):
             return maintainer_email
         return ""
 
     def license(self) -> str:
         """license returns a string stating the license the package is under."""
         license = self.info["license"]
-        if(isinstance(license, str)):
+        if isinstance(license, str):
             return license
         return ""
 
     def downloads_last_day(self) -> int:
         """downloads_last_day returns an int containing the number of downloads in the last day."""
         downloads = self.info["downloads"]
-        if(isinstance(downloads, dict)):
+        if isinstance(downloads, dict):
             downloads_last_day = downloads["last_day"]
-            if(isinstance(downloads_last_day, (str, int))):
+            if isinstance(downloads_last_day, (str, int)):
                 return int(downloads_last_day)
         return 0
 
     def downloads_last_week(self) -> int:
         """downloads_last_week returns an int containing the number of downloads in the last week."""
         downloads = self.info["downloads"]
-        if(isinstance(downloads, dict)):
+        if isinstance(downloads, dict):
             downloads_last_week = downloads["last_week"]
-            if(isinstance(downloads_last_week, (str, int))):
+            if isinstance(downloads_last_week, (str, int)):
                 return int(downloads_last_week)
         return 0
 
     def downloads_last_month(self) -> int:
         """downloads_last_month returns an int containing the number of downloads in the last month."""
         downloads = self.info["downloads"]
-        if(isinstance(downloads, dict)):
+        if isinstance(downloads, dict):
             downloads_last_month = downloads["last_month"]
-            if(isinstance(downloads_last_month, (str, int))):
+            if isinstance(downloads_last_month, (str, int)):
                 return int(downloads_last_month)
         return 0
 
     def package_url(self) -> str:
         """package_url returns a string containing the package's URL."""
         package_url = self.info["package_url"]
-        if(isinstance(package_url, str)):
+        if isinstance(package_url, str):
             return package_url
         return ""
 
     def home_page(self) -> str:
         """home_page returns a string containing the package's home page."""
         home_page = self.info["home_page"]
-        if(isinstance(home_page, str)):
+        if isinstance(home_page, str):
             return home_page
         return ""
 
     def docs_url(self) -> str:
         """docs_url returns a string containing the URL for the package's docs."""
         docs_url = self.info["docs_url"]
-        if(isinstance(docs_url, str)):
+        if isinstance(docs_url, str):
             return docs_url
         return ""
 
