@@ -70,9 +70,10 @@ class Package:
     # Create alias for the dict needed to store individual release data
     Release = dict[str, Union[str, dict[str, dict[str, int]], int, bool]]
 
+    # Define fields of this dataclass
     info: Dict[str, Union[str, List[str], Dict[str, Union[int, str]]]]
     last_serial: int
-    releases: OrderedDict[str, Release]
+    releases: Dict[str, List[Dict[str, Release]]]
     urls: List[Dict[str, Union[str, Dict[str, str], int, bool]]]
 
     def __init__(
@@ -108,50 +109,28 @@ class Package:
             self.last_serial = data["last_serial"]
             self.releases = data["releases"]
             self.urls = data["urls"]
-        raise PackageError("SimpleJSON unable to parse package data")
+        else:
+            raise PackageError("SimpleJSON unable to parse package data")
 
     def versions(self) -> List[str]:
         """versions returns a list of versions of the package on PyPi."""
         return list(self.releases.keys())
 
-    def version_downloads(self) -> OrderedDict[str, int]:
-        """version_downloads returns an OrderedDict of version:downloads."""
+    def release_dates(self) -> OrderedDict[str, Dict[str, Union[str, datetime]]]:
+        """release_dates returns release names, types, and upload dates/times.
+        :return: Mapping from release names to package names to date/times
+        :return_type: OrderedDict[str, Dict[str, Union[str, datetime]]]
+        """
         ret = OrderedDict()
         for release_name in self.versions():
-            download_count = self.releases[release_name]["downloads"]
-            if isinstance(download_count, (int, str)):
-                ret[release_name] = int(download_count)
+            for a_release_record in self.releases[release_name]
+                for a_file_release_record in a_release_record:
+                    package_type = a_file_release_record["package_type"]
+                    upload time = a_file_release_record["upload_time"]
+                    if isinstance(package_type, str) and isinstance(upload_time, str):
+                        ret[release_name]["package_type"] = package_type
+                        ret[release_name]["upload_time"] = dateparse(upload_time)
         return ret
-
-    def release_dates(self) -> OrderedDict[str, datetime]:
-        """release_dates returns an OrderedDict of release_name:upload_date."""
-        ret = OrderedDict()
-        for release_name in self.releases.keys():
-            upload_time = self.releases[release_name]["upload_time"]
-            if self.releases[release_name] and isinstance(upload_time, str):
-                ret[release_name] = dateparse(upload_time)
-        return ret
-
-    def downloads(self) -> int:
-        """downloads returns an int of the total number of downloads."""
-        return sum(self.version_downloads().values())
-
-    def max_downloads_version(self) -> Tuple[Union[str, None], int]:
-        """max_downloads_version returns a tuple of version:downloads."""
-        data = self.version_downloads()
-        if not data:
-            return None, 0
-        return max(data.items(), key=lambda item: item[1])
-
-    def min_downloads_version(self) -> Tuple[Union[str, None], int]:
-        """min_downloads_version returns a tuple of version:downloads."""
-        if not self.version_downloads():
-            return (None, 0)
-        return min(self.version_downloads().items(), key=lambda item: item[1])
-
-    def average_downloads_per_version(self) -> int:
-        """average_downloads_per_version returns the average downloads."""
-        return int(self.downloads() / len(self.versions()))
 
     def author(self) -> str:
         """author returns a string containing the author's name."""
@@ -201,33 +180,6 @@ class Package:
         if isinstance(license, str):
             return license
         return ""
-
-    def downloads_last_day(self) -> int:
-        """downloads_last_day returns the number of downloads today."""
-        downloads = self.info["downloads"]
-        if isinstance(downloads, dict):
-            downloads_last_day = downloads["last_day"]
-            if isinstance(downloads_last_day, (str, int)):
-                return int(downloads_last_day)
-        return 0
-
-    def downloads_last_week(self) -> int:
-        """downloads_last_week returns the downloads in the last week."""
-        downloads = self.info["downloads"]
-        if isinstance(downloads, dict):
-            downloads_last_week = downloads["last_week"]
-            if isinstance(downloads_last_week, (str, int)):
-                return int(downloads_last_week)
-        return 0
-
-    def downloads_last_month(self) -> int:
-        """downloads_last_month returns the downloads in the last month."""
-        downloads = self.info["downloads"]
-        if isinstance(downloads, dict):
-            downloads_last_month = downloads["last_month"]
-            if isinstance(downloads_last_month, (str, int)):
-                return int(downloads_last_month)
-        return 0
 
     def package_url(self) -> str:
         """package_url returns a string containing the package's URL."""

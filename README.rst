@@ -80,12 +80,6 @@ A list of versions, sorted by release date.
 
 .. code:: console
 
-   >>> a_package.version_downloads()
-
-A dictionary of version:download_count pairs.
-
-.. code:: console
-
    >>> a_package.release_info()
 
 A list of all release versions sorted by upload time.
@@ -95,30 +89,6 @@ A list of all release versions sorted by upload time.
    >>> a_package.version_dates()
 
 A dictionary of release:date pairs.
-
-.. code:: console
-
-   >>> a_package.downloads()
-
-Total download count.
-
-.. code:: console
-
-   >>> a_package.most_downloaded_version()
-
-A tuple containing the most downloaded version and the number of downloads.
-
-.. code:: console
-
-   >>> a_package.least_downloaded_version()
-
-A tuple containing the least downloaded version and the number of downloads.
-
-.. code:: console
-
-   >>> a_package.average_downloads()
-
-Average number of downloads per version.
 
 .. code:: console
 
@@ -161,24 +131,6 @@ The email address listed for the maintainer of the package.
    >>> a_package.license()
 
 The license of the package.
-
-.. code:: console
-
-   >>> a_package.downloads_last_day()
-
-The number of downloads in the last day.
-
-.. code:: console
-
-   >>> a_package.downloads_last_week()
-
-The number of downloads in the last week.
-
-.. code:: console
-
-   >>> a_package.downloads_last_month()
-
-The number of downloads in the last month.
 
 .. code:: console
 
