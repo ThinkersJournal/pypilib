@@ -1,6 +1,7 @@
 """test package for Package class instantiation"""
 import pytest
 from pypilib import pypilib
+from typing import TypeVar
 
 # Known info about pip from PyPi (intentionally leaving out version specifics)
 KNOWN_PIP_DATA = {
@@ -34,7 +35,7 @@ KNOWN_PIP_DATA = {
             "Source": "https://github.com/pypa/pip"
         },
         "summary": "The PyPA recommended tool for installing Python packages.",
-    }
+    },
     "releases": {
         "0.2": [
             {
@@ -333,7 +334,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "1be2e18edd38aa75b5e4ef38a99ec33ba9247177cfcb4a6d2d2b3e73430e3001"
                 },
                 "filename": "pip-0.8.3.tar.gz",
-                "has_sig": true,
                 "md5_digest": "0603337a81f83df2b1d2f1151565efac",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -351,7 +351,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "34ba07e2d14ba86d5088ba896ac80bed845a9b276ab8acb279b8d99bc77fec8e"
                 },
                 "filename": "pip-1.0.tar.gz",
-                "has_sig": true,
                 "md5_digest": "327fc4a03df189506966e15021730550",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -369,7 +368,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "37d2f18213d3845d2038dd3686bc71fc12bb41ad66c945a8b0dfec2879f3497b"
                 },
                 "filename": "pip-1.0.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "28dcc70225e5bf925532abc5b087a94b",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -387,7 +385,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "a6ed9b36aac2f121c01a2c9e0307a9e4d9438d100a407db701ac65479a3335d2"
                 },
                 "filename": "pip-1.0.2.tar.gz",
-                "has_sig": true,
                 "md5_digest": "47ec6ff3f6d962696fe08d4c8264ad49",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -405,7 +402,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "993804bb947d18508acee02141281c77d27677f8c14eaa64d6287a1c53ef01c8"
                 },
                 "filename": "pip-1.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "62a9f08dd5dc69d76734568a6c040508",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -423,7 +419,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "2b168f1987403f1dc6996a1f22a6f6637b751b7ab6ff27e78380b8d6e70aa314"
                 },
                 "filename": "pip-1.2.tar.gz",
-                "has_sig": true,
                 "md5_digest": "99e44d1d7f88b182459e7c19c45aee9f",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -441,7 +436,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "12a9302acfca62cdc7bc5d83386cac3e0581db61ac39acdb3a4e766a16b88eb1"
                 },
                 "filename": "pip-1.2.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "db8a6d8a4564d3dc7f337ebed67b1a85",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -459,7 +453,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "d6a13c5be316cb21a0243047c7f163f47e88973ebccff8d32e63ca1bf4d9321c"
                 },
                 "filename": "pip-1.3.tar.gz",
-                "has_sig": true,
                 "md5_digest": "918559b784e2aca9559d498050bb86e7",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -477,7 +470,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "145eaa5d1ea1b062663da1f3a97780d7edea4c63c68a37c463b1deedf7bb4957"
                 },
                 "filename": "pip-1.3.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "cbb27a191cebc58997c4da8513863153",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -495,7 +487,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "1fd43cbf07d95ddcecbb795c97a1674b3ddb711bb4a67661284a5aa765aa1b97"
                 },
                 "filename": "pip-1.4.tar.gz",
-                "has_sig": true,
                 "md5_digest": "ca790be30004937987767eac42cfa44a",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -513,7 +504,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "4e7a06554711a624c35d0c646f63674b7f6bfc7f80221bf1eb1f631bd890d04e"
                 },
                 "filename": "pip-1.4.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "6afbb46aeb48abac658d4df742bff714",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -531,7 +521,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "25f81d1a0e55d3b1709818dd57fdfb954b028f229f09bd69cb0bc80a8e03e048"
                 },
                 "filename": "pip-1.5.tar.gz",
-                "has_sig": true,
                 "md5_digest": "6969b8a8adc4c7f7c5eb1707118f0686",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -549,7 +538,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "00960db3b0b8724dd37fe37cfb9c72ecb8f59fab9db7d17c5c1e89a1adab49ce"
                 },
                 "filename": "pip-1.5.1-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "237164a09943d823b954bb9e1b2a8f67",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -565,7 +553,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "e60e936fbc101d56668c6134c1f2b5b40fcbec8b4fc4ca7fc34842b6b4c5c130"
                 },
                 "filename": "pip-1.5.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "4678c2ae5cce4e9234c3923d7dcb32f0",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -583,7 +570,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "6903909ccdcdbc3297b74118590e71344d6d262827acd1f5c0e2fcfce9807499"
                 },
                 "filename": "pip-1.5.2-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "445a893564065937c0f31ac2cc8e2f35",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -599,7 +585,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "2a8a3e08e652d3a40edbb39264bf01f8ff3c32520a79113357cca1f30533f738"
                 },
                 "filename": "pip-1.5.2.tar.gz",
-                "has_sig": true,
                 "md5_digest": "5da30919f732d68b1c666e484e7676f5",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -617,7 +602,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "f0037aed3ce6cf96b9e9117d42e967a74bea9ebe19088a2fdea5de93d5762fee"
                 },
                 "filename": "pip-1.5.3-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "78126f6352f3d5f29d077be0aa7f9efa",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -633,7 +617,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "dc53b4d28b88556a37cd73052b6d1d08cc644c6724e37c4d38a2e3c03c5440b2"
                 },
                 "filename": "pip-1.5.3.tar.gz",
-                "has_sig": true,
                 "md5_digest": "78871c5f84ea5fca61900347ce7864ad",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -651,7 +634,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "fb7282556a42e84464f2e963a859ac4012d8134ba6218b70c1d82d145fcfa82f"
                 },
                 "filename": "pip-1.5.4-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "f20bc8f31e322375ce06b26d73ce7b4f",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -667,7 +649,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "70208a250bb4afdbbdd74c3ac35d4ab9ba1eb6852d02567a6a87f2f5104e30b9"
                 },
                 "filename": "pip-1.5.4.tar.gz",
-                "has_sig": true,
                 "md5_digest": "834b2904f92d46aaa333267fb1c922bb",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -685,7 +666,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "fe7a5808190067b2598d85def9b83db46e5d64a00848ad843e107c36e1db4ae6"
                 },
                 "filename": "pip-1.5.5-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "03a932d6f82a3887d8de1cdb837c87ed",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -701,7 +681,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "4b7f5124364ae9b5ba833dcd8813a84c1c06fba1d7c8543323c7af4b33188eca"
                 },
                 "filename": "pip-1.5.5.tar.gz",
-                "has_sig": true,
                 "md5_digest": "7520581ba0687dec1ce85bd15496537b",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -719,7 +698,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "fbc1351ffedf09ca7560428758845a88d648b9730b63ce9e5df53a7c89f039a4"
                 },
                 "filename": "pip-1.5.6-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "4d4fb4b69df6731c7aeaadd6300bc1f2",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -735,7 +713,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "b1a4ae66baf21b7eb05a5e4f37c50c2706fa28ea1f8780ce8efe14dcd9f1726c"
                 },
                 "filename": "pip-1.5.6.tar.gz",
-                "has_sig": true,
                 "md5_digest": "01026f87978932060cc86c1dc527903e",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -1373,8 +1350,6 @@ KNOWN_PIP_DATA = {
                 "upload_time": "2020-01-21T11:42:56",
                 "upload_time_iso_8601": "2020-01-21T11:42:56.407994Z",
                 "url": "https://files.pythonhosted.org/packages/60/65/16487a7c4e0f95bb3fc89c2e377be331fd496b7a9b08fd3077de7f3ae2cf/pip-20.0-py2.py3-none-any.whl",
-                "yanked": true,
-                "yanked_reason": null
             },
             {
                 "comment_text": "",
@@ -1391,8 +1366,6 @@ KNOWN_PIP_DATA = {
                 "upload_time": "2020-01-21T11:42:59",
                 "upload_time_iso_8601": "2020-01-21T11:42:59.282402Z",
                 "url": "https://files.pythonhosted.org/packages/8c/5c/c18d58ab5c1a702bf670e0bd6a77cd4645e4aeca021c6118ef850895cc96/pip-20.0.tar.gz",
-                "yanked": true,
-                "yanked_reason": null
             }
         ],
         "20.0.1": [
@@ -1853,8 +1826,6 @@ KNOWN_PIP_DATA = {
                 "upload_time": "2020-12-15T01:49:02",
                 "upload_time_iso_8601": "2020-12-15T01:49:02.628447Z",
                 "url": "https://files.pythonhosted.org/packages/3d/0c/01014c0442830eb38d6baef0932fdcb389279ce74295350ecb9fe09e048a/pip-20.3.2-py2.py3-none-any.whl",
-                "yanked": true,
-                "yanked_reason": null
             },
             {
                 "comment_text": "",
@@ -1871,8 +1842,6 @@ KNOWN_PIP_DATA = {
                 "upload_time": "2020-12-15T01:49:05",
                 "upload_time_iso_8601": "2020-12-15T01:49:05.715649Z",
                 "url": "https://files.pythonhosted.org/packages/51/63/86e147c44335b03055e58a27c791d94fff4baaf08d67852f925ab9b90240/pip-20.3.2.tar.gz",
-                "yanked": true,
-                "yanked_reason": null
             }
         ],
         "20.3.3": [
@@ -2189,7 +2158,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "5ec6732505bd8be49fe1f8ad557b88253ffb085736396df4d6bea753fc2a8f2c"
                 },
                 "filename": "pip-6.0-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "cc846e237fb69f98883550663da1dbc3",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2205,7 +2173,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "6103897f1bb68d3f933edd60f3e3830c4ea6b8abf7a4b500db148921b11f6c9b"
                 },
                 "filename": "pip-6.0.tar.gz",
-                "has_sig": true,
                 "md5_digest": "fec85e88648bd2763668a419f7e2afef",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2223,7 +2190,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "322aea7d1f7b9ee68ad87ac4704cad5df97f77e70668c0bd18f964c5daa78173"
                 },
                 "filename": "pip-6.0.1-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "c673ccf89f50b0f2f1adf625b3199dba",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2239,7 +2205,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "fa2f7c68da4a405d673aa38542f9df009d60026db4f532429ac9cbfbda1f959d"
                 },
                 "filename": "pip-6.0.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "dcee4aafd8a8538640926354c5cda025",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2257,7 +2222,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "7d17b0f267f7c9cd17cd2924bbbe2b4a3d407322c0e09084ca3f1295c1fed50d"
                 },
                 "filename": "pip-6.0.2-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "26404d27a64a40d4c358a2405b16d043",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2273,7 +2237,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "6fa90667706a679e3dc75b27a51fddafa64401c45e96f8ae6c20978183290077"
                 },
                 "filename": "pip-6.0.2.tar.gz",
-                "has_sig": true,
                 "md5_digest": "dd396e135b8abdd0097401cb8b66ea30",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2291,7 +2254,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "b72655b6ac6aef1c86dd07f51e8ace8d7aabd6a1c4ff88db87155276fa32a073"
                 },
                 "filename": "pip-6.0.3-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "1ac546485f75a8cf257a8f1a40aa51f5",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2307,7 +2269,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "b091a35f5fa0faffac0b27b97e1e1e93ffe63b463c2ea8dbde0c1fb987933614"
                 },
                 "filename": "pip-6.0.3.tar.gz",
-                "has_sig": true,
                 "md5_digest": "1ca6788e57a176abbdf6d99d69f54ae0",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2325,7 +2286,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "8dfd95de29a7a3bb1e7d368cc83d566938eb210b04d553ebfe5e3a422f4aec65"
                 },
                 "filename": "pip-6.0.4-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "0f654b22b335d01d15fdeb5f3291ecb5",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2341,7 +2301,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "1dbbff9c369e510c7468ab68ba52c003f68f83c99c2f8259acd51099e8799f1e"
                 },
                 "filename": "pip-6.0.4.tar.gz",
-                "has_sig": true,
                 "md5_digest": "787ceae3419c8938f4c068814deff4d5",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2359,7 +2318,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "b2c20e3a2a43b2bbb1d19ad98be27eccc7b0f0ece016da602ccaa757a862b0e2"
                 },
                 "filename": "pip-6.0.5-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "1bd4c8c9d8d9a9a4434825a1e0b4bae6",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2375,7 +2333,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "3bf42d28be9085ab2e9aecfd69a6da2d31563fe833304bf71a620a30c38ab8a2"
                 },
                 "filename": "pip-6.0.5.tar.gz",
-                "has_sig": true,
                 "md5_digest": "b9c4607b294338870acca9ac45d528c4",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2393,7 +2350,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "fb04f8afe1ba57626783f0c8e2f3d46bbaebaa446fcf124f434e968a2fee595e"
                 },
                 "filename": "pip-6.0.6-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "0472d9dc76a0df6cc6ab545e40aef832",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2409,7 +2365,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "3a14091299dcdb9bab9e9004ae67ac401f2b1b14a7c98de074ca74fdddf4bfa0"
                 },
                 "filename": "pip-6.0.6.tar.gz",
-                "has_sig": true,
                 "md5_digest": "bbb17814bdf82187f46aaf9cec6b6caa",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2427,7 +2382,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "93a326304c7db749896bcef822bbbac1ab29dad5651c6d732e245975239890e6"
                 },
                 "filename": "pip-6.0.7-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "9a7ea5d89062613887b75e01e5d82c36",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2443,7 +2397,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "35a5a43ac6b7af83ed47ea5731a365f43d350a3a7267e039e5f06b61d42ab3c2"
                 },
                 "filename": "pip-6.0.7.tar.gz",
-                "has_sig": true,
                 "md5_digest": "26fa8f4c0f9a78c6c96ccfbcf34f5c31",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2461,7 +2414,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "3c22b0a8ff92727bd737a82f72700790591f177541df08c07bc1f90d6b72ac19"
                 },
                 "filename": "pip-6.0.8-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "41e73fae2c86ba2270ff51c1d86f7e09",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2477,7 +2429,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "0d58487a1b7f5be2e5e965c11afbea1dc44ecec8069de03491a4d0d6c85f4551"
                 },
                 "filename": "pip-6.0.8.tar.gz",
-                "has_sig": true,
                 "md5_digest": "2332e6f97e75ded3bddde0ced01dbda3",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2495,7 +2446,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "435a018f6d29e34d4f901bf4e6860d8a5fa1816b68d62008c18ca062a306db31"
                 },
                 "filename": "pip-6.1.0-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "94faa2660c3a2ebe7d015d62c8726259",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2511,7 +2461,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "89f120e2ab3d25ab70c36eb28ad4f280fc9ba71736e74d3055f609c1f9173768"
                 },
                 "filename": "pip-6.1.0.tar.gz",
-                "has_sig": true,
                 "md5_digest": "d0c349765bbc23743cec42b37bd8a281",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2529,7 +2478,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "a67e54aa0f26b6d62ccec5cc6735eff205dd0fed075f56ac3d3111e91e4467fc"
                 },
                 "filename": "pip-6.1.1-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "172eb5abab25a5e0f7a7b63c7a49378d",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2545,7 +2493,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "89f3b626d225e08e7f20d85044afa40f612eb3284484169813dc2d0631f2a556"
                 },
                 "filename": "pip-6.1.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "6b19e0a934d982a5a4b798e957cb6d45",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2563,7 +2510,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "309c48399c7d68501a10ef206abd6e5c541fedbf84b95435d9063bd454b39df7"
                 },
                 "filename": "pip-7.0.0-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "c3d66bbb6a230538ac984a411567a322",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2579,7 +2525,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "7b46bfc1b95494731de306a688e2a7bc056d7fa7ad27e026908fb2ae67fed23d"
                 },
                 "filename": "pip-7.0.0.tar.gz",
-                "has_sig": true,
                 "md5_digest": "22d829cc0fab1d829f9374d67ad10c2a",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2597,7 +2542,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "d26b8573ba1ac1ec99a9bdbdffee2ff2b06c7790815211d0eb4dc1462a089705"
                 },
                 "filename": "pip-7.0.1-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "9b403ba9b82d4a1e5fda5b6cc8952b57",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2613,7 +2557,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "cfec177552fdd0b2d12b72651c8e874f955b4c62c1c2c9f2588cbdc1c0d0d416"
                 },
                 "filename": "pip-7.0.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "5627bb807cf3d898a2eba276685537aa",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2631,7 +2574,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "83c869c5ab7113866e2d69641ec470d47f0faae68ca4550a289a4d3db515ad65"
                 },
                 "filename": "pip-7.0.2-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "b0a1ae13afdc4db03d8b9afd91cd21f8",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2647,7 +2589,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "ba28fa60b573a9444e7b78ccb3b0f261d1f66f46d20403f9dce37b18a6aed405"
                 },
                 "filename": "pip-7.0.2.tar.gz",
-                "has_sig": true,
                 "md5_digest": "f01ba398ebf3aad2d0a4e05194dfdfbf",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2665,7 +2606,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "7b1cb03e827d58d2d05e68ea96a9e27487ed4b0afcd951ac6e40847ce94f0738"
                 },
                 "filename": "pip-7.0.3-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "6950e1d775fea7ea50af690f72589dbd",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2681,7 +2621,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "b4c598825a6f6dc2cac65968feb28e6be6c1f7f1408493c60a07eaa731a0affd"
                 },
                 "filename": "pip-7.0.3.tar.gz",
-                "has_sig": true,
                 "md5_digest": "54cbf5ae000fb3af3367345f5d299d1c",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2699,7 +2638,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "80c29f899d3a00a448d65f8158544d22935baec7159af8da1a4fa1490ced481d"
                 },
                 "filename": "pip-7.1.0-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "b108384a762825ec20345bb9b5b7209f",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2715,7 +2653,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "d5275ba3221182a5dd1b6bcfbfc5ec277fb399dd23226d6fa018048f7e0f10f2"
                 },
                 "filename": "pip-7.1.0.tar.gz",
-                "has_sig": true,
                 "md5_digest": "d935ee9146074b1d3f26c5f0acfd120e",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2733,7 +2670,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "ce13000878d34c1178af76cb8cf269e232c00508c78ed46c165dd5b0881615f4"
                 },
                 "filename": "pip-7.1.1-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "f7e937193b5a119d42736a0585293769",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2749,7 +2685,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "b22fe3c93a13fc7c04f145a42fd2ad50a9e3e1b8a7eed2e2b1c66e540a0951da"
                 },
                 "filename": "pip-7.1.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "9c30c61ca871f72465d882728ca24d93",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2767,7 +2702,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "b9d3983b5cce04f842175e30169d2f869ef12c3546fd274083a65eada4e9708c"
                 },
                 "filename": "pip-7.1.2-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "5ff9fec0be479e4e36df467556deed4d",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2783,7 +2717,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "ca047986f0528cfa975a14fb9f7f106271d4e0c3fe1ddced6c1db2e7ae57a477"
                 },
                 "filename": "pip-7.1.2.tar.gz",
-                "has_sig": true,
                 "md5_digest": "3823d2343d9f3aaab21cf9c917710196",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2801,7 +2734,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "262ed1823eb7fbe3f18a9bedb4800e59c4ab9a6682aff8c37b5ee83ea840910b"
                 },
                 "filename": "pip-8.0.0-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "7b1da5eba510e1631791dcf300657916",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2817,7 +2749,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "90112b296152f270cb8dddcd19b7b87488d9e002e8cf622e14c4da9c2f6319b1"
                 },
                 "filename": "pip-8.0.0.tar.gz",
-                "has_sig": true,
                 "md5_digest": "5601c4323464add1482291634142894d",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2835,7 +2766,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "dedaac846bc74e38a3253671f51a056331ffca1da70e3f48d8128f2aa0635bba"
                 },
                 "filename": "pip-8.0.1-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "114a650ae146ba04d9c8e1ae691e4e44",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2851,7 +2781,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "477c50b3e538a7ac0fa611fb8b877b04b33fb70d325b12a81b9dbf3eb1158a4d"
                 },
                 "filename": "pip-8.0.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "21db6796276402d0f48f0ccfee2abdac",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2869,7 +2798,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "249a6f3194be8c2e8cb4d4be3f6fd16a9f1e3336218caffa8e7419e3816f9988"
                 },
                 "filename": "pip-8.0.2-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "2056f553d5b593d3a970296f229c1b79",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2885,7 +2813,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "46f4bd0d8dfd51125a554568d646fe4200a3c2c6c36b9f2d06d2212148439521"
                 },
                 "filename": "pip-8.0.2.tar.gz",
-                "has_sig": true,
                 "md5_digest": "3a73c4188f8dbad6a1e6f6d44d117eeb",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2903,7 +2830,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "b0335bc837f9edb5aad03bd43d0973b084a1cbe616f8188dc23ba13234dbd552"
                 },
                 "filename": "pip-8.0.3-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "b234250205337ff67967dff300001e3d",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2919,7 +2845,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "30f98b66f3fe1069c529a491597d34a1c224a68640c82caf2ade5f88aa1405e8"
                 },
                 "filename": "pip-8.0.3.tar.gz",
-                "has_sig": true,
                 "md5_digest": "8f000fc101e47f4f199fa29df1e0b0df",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2937,7 +2862,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "a542b99e08002ead83200198e19a3983270357e1cb4fe704247990b5b35471dc"
                 },
                 "filename": "pip-8.1.0-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "c6eca6736b2b8f7280fb25e44be7c51b",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2953,7 +2877,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "d8faa75dd7d0737b16d50cd0a56dc91a631c79ecfd8d38b80f6ee929ec82043e"
                 },
                 "filename": "pip-8.1.0.tar.gz",
-                "has_sig": true,
                 "md5_digest": "e9c3844db343f47d16040b32ad9072be",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -2971,7 +2894,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "44b9c342782ab905c042c207d995aa069edc02621ddbdc2b9f25954a0fdac25c"
                 },
                 "filename": "pip-8.1.1-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "22db7b6a517a09c29d54a76650f170eb",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -2987,7 +2909,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "3e78d3066aaeb633d185a57afdccf700aa2e660436b4af618bcb6ff0fa511798"
                 },
                 "filename": "pip-8.1.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "6b86f11841e89c8241d689956ba99ed7",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -3005,7 +2926,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "6464dd9809fb34fc8df2bf49553bb11dac4c13d2ffa7a4f8038ad86a4ccb92a1"
                 },
                 "filename": "pip-8.1.2-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "0570520434c5b600d89ec95393b2650b",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -3021,7 +2941,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "4d24b03ffa67638a3fa931c09fd9e0273ffa904e95ebebe7d4b1a54c93d7b732"
                 },
                 "filename": "pip-8.1.2.tar.gz",
-                "has_sig": true,
                 "md5_digest": "87083c0b9867963b29f7aba3613e8f4a",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -3039,7 +2958,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "c856ac18ca01e7127456f831926dc67cc7d3ab663f4c13b1ec156e36db4de574"
                 },
                 "filename": "pip-9.0.0-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "55f554c8be55cba2a766e40fdb1bb25d",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -3056,7 +2974,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "f62fb70e7e000e46fce12aaeca752e5281a5446977fe5a75ab4189a43b3f8793"
                 },
                 "filename": "pip-9.0.0.tar.gz",
-                "has_sig": true,
                 "md5_digest": "def0a8e3db26f896c128d063591bd008",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -3075,7 +2992,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "690b762c0a8460c303c089d5d0be034fb15a5ea2b75bdf565f40421f542fefb0"
                 },
                 "filename": "pip-9.0.1-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "297dbd16ef53bcef0447d245815f5144",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -3092,7 +3008,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "09f243e1a7b461f654c26a725fa373211bb7ff17a9300058b205c61658ca940d"
                 },
                 "filename": "pip-9.0.1.tar.gz",
-                "has_sig": true,
                 "md5_digest": "35f01da33009719497f01a4ba69d63c9",
                 "packagetype": "sdist",
                 "python_version": "source",
@@ -3111,7 +3026,6 @@ KNOWN_PIP_DATA = {
                     "sha256": "b135491ddb061f39719b8472d8abb59c613816a2b86069c332db74d1cd208ab2"
                 },
                 "filename": "pip-9.0.2-py2.py3-none-any.whl",
-                "has_sig": true,
                 "md5_digest": "815c59ab81d53843067e5cc7c4e8151b",
                 "packagetype": "bdist_wheel",
                 "python_version": "py2.py3",
@@ -3175,6 +3089,29 @@ KNOWN_PIP_DATA = {
     },
 }
 
+class OrWrappedOperator:
+    def __init__(self, function):
+        self.function = function
+    def __ror__(self, other):
+        return Infix(lambda x, self=self, other=other: self.function(other, x))
+    def __or__(self, other):
+        return self.function(other)
+    def __call__(self, value1, value2):
+        return self.function(value1, value2)
+
+T = TypeVar("T")
+
+def _Internal_ContainsAllValuesFrom(x: T, y: T) -> bool:
+    if(x == y):
+        return True
+    if(****)
+
+IterableContainsAllValuesFromIterable = OrWrappedOperator(lambda x,y: ****)
+
+ListContainsAllValuesFromList = OrWrappedOperator(lambda x,y: ****)
+
+ContainsAllValuesFrom = OrWrappedOperator(_ContainsAllValuesFrom)
+
 @pytest.fixture(scope="package")
 def pip_Package() -> pypilib.Package:
     """Creates an instance of Package with pip loaded"""
@@ -3182,17 +3119,33 @@ def pip_Package() -> pypilib.Package:
 
 def test_package(pip_Package):
     """Verifies many Package fields are populated with correct values"""
-    for known_key in KNOWN_PIP_INFO["info"].keys():
-        assert pip_Package.info[known_key] == KNOWN_PIP_INFO["info"][known_key]
-    for known_key in KNOWN_PIP_INFO["releases"].keys()
-        assert pip_Package.releases[known_key] == KNOWN_PIP_INFO["releases"][known_key]
+    for known_key in KNOWN_PIP_DATA["info"].keys():
+        if type(pip_Package.info[known_key]) == list:
+            for list_item in KNOWN_PIP_DATA["info"][known_key]:
+                assert list_item in pip_Package.info[known_key]
+            continue
+        if type(pip_Package.info[known_key]) == dict:
+            for dict_key in KNOWN_PIP_DATA["info"][known_key]:
+                assert pip_Package.info[known_key][dict_key] == KNOWN_PIP_DATA["info"][known_key][dict_key]
+            continue
+        assert pip_Package.info[known_key] == KNOWN_PIP_DATA["info"][known_key]
+    for known_key in KNOWN_PIP_DATA["releases"].keys():
+        if type(pip_Package.releases[known_key]) == list:
+            for list_item in KNOWN_PIP_DATA["releases"][known_key]:
+                assert list_item in pip_Package.releases[known_key]
+            continue
+        if type(pip_Package.releases[known_key]) == dict:
+            for dict_key in KNOWN_PIP_DATA["releases"][known_key]:
+                assert pip_Package.releases[known_key][dict_key] == KNOWN_PIP_DATA["releases"][known_key][dict_key]
+            continue
+        assert pip_Package.releases[known_key] == KNOWN_PIP_DATA["releases"][known_key] 
 
 def test_versions(pip_Package):
     """Verifies the results returned from Package.versions()"""
     list_of_versions = pip_Package.versions()
     # Check known versions are included
-    for known_key in KNOWN_PIP_INFO["releases"].keys()
-        assert known_key in list_of_versions
+    assert all(known_key in list_of_versions for known_key in KNOWN_PIP_DATA["releases"].keys())
+        
     # Verify a few versions not available on PyPi aren't returned
     assert "1.1.2" not in list_of_versions
     assert "19.1.2" not in list_of_versions
@@ -3204,13 +3157,13 @@ def test_release_dates(pip_Package):
     """Verifies the results returned from Package.release_dates()"""
     dict_of_release_dates = pip_Package.release_dates()
     # Check known versions have correct dates/times
-    for known_release_name in KNOWN_PIP_INFO["releases"].keys()
-        for known_type in KNOWN_PIP_INFO["releases"][known_release_name].keys
-            assert dict_of_release_dates[known_release_name][known_type]["upload_time"] == KNOWN_PIP_INFO["releases"][known_release_name][known_type]["upload_time"]
+    for known_release_name in KNOWN_PIP_DATA["releases"].keys():
+        for known_type in KNOWN_PIP_DATA["releases"][known_release_name].keys:
+            assert dict_of_release_dates[known_release_name][known_type]["upload_time"] == KNOWN_PIP_DATA["releases"][known_release_name][known_type]["upload_time"]
     
 def test_author(pip_Package):
     """Verifies the results returned from Package.author()"""
-    assert pip_Package.author() == KNOWN_PIP_INFO["info"]["author"]
+    assert pip_Package.author() == KNOWN_PIP_DATA["info"]["author"]
 
 def test_description(pip_Package):
     """Verifies Package.description() returns a string
@@ -3220,36 +3173,36 @@ def test_description(pip_Package):
 
 def test_summary(pip_Package):
     """Verifies the results returned from Package.summary()"""
-    assert pip_Package.summary() == KNOWN_PIP_INFO["info"]["summary"]
+    assert pip_Package.summary() == KNOWN_PIP_DATA["info"]["summary"]
 
 def test_author_email(pip_Package):
     """Verifies the results returned from Package.author_email()"""
-    assert pip_Package.author_email() == KNOWN_PIP_INFO["info"]["author_email"]
+    assert pip_Package.author_email() == KNOWN_PIP_DATA["info"]["author_email"]
 
 def test_maintainer(pip_Package):
     """Verifies the results returned from Package.maintainer()"""
-    assert pip_Package.maintainer() == KNOWN_PIP_INFO["info"]["maintainer"]
+    assert pip_Package.maintainer() == KNOWN_PIP_DATA["info"]["maintainer"]
 
 def test_maintainer_email(pip_Package):
     """Verifies the results returned from Package.maintainer_email()"""
-    assert pip_Package.maintainer_email() == KNOWN_PIP_INFO["info"]["maintainer_email"]
+    assert pip_Package.maintainer_email() == KNOWN_PIP_DATA["info"]["maintainer_email"]
 
 def test_license(pip_Package):
     """Verifies the results returned from Package.license()"""
-    assert pip_Package.license() == KNOWN_PIP_INFO["info"]["license"]
+    assert pip_Package.license() == KNOWN_PIP_DATA["info"]["license"]
 
 def test_package_url(pip_Package):
     """Verifies the results returned from Package.package_url()"""
-    assert pip_Package.package_url() == KNOWN_PIP_INFO["info"]["package_url"]
+    assert pip_Package.package_url() == KNOWN_PIP_DATA["info"]["package_url"]
 
 def test_home_page(pip_Package):
     """Verifies the results returned from Package.home_page()"""
-    assert pip_Package.home_page() == KNOWN_PIP_INFO["info"]["home_page"]
+    assert pip_Package.home_page() == KNOWN_PIP_DATA["info"]["home_page"]
 
 def test_docs_url(pip_Package):
     """Verifies the results returned from Package.docs_url()"""
-    assert pip_Package.docs_url() == KNOWN_PIP_INFO["info"]["docs_url"]
+    assert pip_Package.docs_url() == KNOWN_PIP_DATA["info"]["docs_url"]
 
-def test_repl(pip_Package):
-    """Verifies the result returned from Package.__repl__()"""
-    assert pip_Package.__repl__() == "<Package(name=pip)>"
+def test_repr(pip_Package):
+    """Verifies the result returned from Package.__repr__()"""
+    assert pip_Package.__repr__() == "<Package(name=pip)>"

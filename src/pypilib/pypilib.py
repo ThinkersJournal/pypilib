@@ -27,18 +27,14 @@ from typing import Dict
 from typing import List
 from typing import Tuple
 from typing import Union
+from typing import Protocol
+from abc import abstractmethod
 
 import pydantic
 import requests
 from dateutil.parser import parse as dateparse
 
 DEFAULT_PYPI = "https://pypi.python.org/pypi"
-PYPI_RE = re.compile(
-    """^(?:(?P<pypi>https?://[^/]+/pypi)/)?
-                        (?P<name>[-A-Za-z0-9_.]+)
-                        (?:/(?P<version>[-A-Za-z0-9.]+))?$""",
-    re.X,
-)
 DEFAULT_CLIENT = requests.Session()
 TIMEOUT = 5
 
@@ -57,6 +53,24 @@ class NotFoundError(PackageError):
     """NotFoundError is a PackageError for packages that don't exist."""
 
     pass
+
+
+# Protocols for HTTP Clients
+# ##########################
+
+class HTTPResponse(Protocol):
+    """Defines interface needed from HTTP Responses."""
+
+    @abstractmethod
+    def json() -> dict:
+        raise NotImplementedError
+        
+class HTTPClient(Protocol):
+    """Defines interface needed from HTTP Clients."""
+
+    @abstractmethod
+    def get(self, URL: str) -> HTTPResponse:
+        raise NotImplementedError
 
 
 # Warehouse(PyPi) JSON API Wrapper
@@ -78,26 +92,22 @@ class Package:
 
     def __init__(
         self,
-        name_or_url: str,
-        client: requests.sessions.Session = DEFAULT_CLIENT,
+        name: str,
+        client: HTTPClient = DEFAULT_CLIENT,
         pypi_url: str = DEFAULT_PYPI,
     ):
         """__init__ populates a new Package class from PyPi.
 
-        :param name_or_url: Name of package or url of package.
-        :type name_or_url: str
-        :param client: A requests Session, defaults to requests.Session()
-        :type client: requests.sessions.Session, optional
+        :param name: Name of package.
+        :type name: str
+        :param client: An HTTP Client, defaults to requests.Session()
+        :type client: Any class with a get() method, optional
         :param pypi_url: PyPi URL, defaults to https://pypi.python.org/pypi
         :type pypi_url: str, optional
         :raises NotFoundError: when package isn't found.
         :raises PackageError: when there is an unknown package error.
         """
-        m = PYPI_RE.match(name_or_url)
-        if not m:
-            return None
-        pypi_url = m.group("pypi") or DEFAULT_PYPI
-        name = m.group("name")
+        
         self.name: str = name
         url = "{pypi_url}/{name}/json".format(pypi_url=pypi_url, name=name)
         resp = client.get(url, timeout=TIMEOUT)
@@ -118,15 +128,15 @@ class Package:
 
     def release_dates(self) -> OrderedDict[str, Dict[str, Union[str, datetime]]]:
         """release_dates returns release names, types, and upload dates/times.
-        :return: Mapping from release names to package names to date/times
-        :return_type: OrderedDict[str, Dict[str, Union[str, datetime]]]
+        :return: Mapping from release names to package types to date/times
+        :return_type: OrderedDict[str, Dict[str, datetime]]
         """
         ret = OrderedDict()
         for release_name in self.versions():
-            for a_release_record in self.releases[release_name]
+            for a_release_record in self.releases[release_name]:
                 for a_file_release_record in a_release_record:
                     package_type = a_file_release_record["package_type"]
-                    upload time = a_file_release_record["upload_time"]
+                    upload_time = a_file_release_record["upload_time"]
                     if isinstance(package_type, str) and isinstance(upload_time, str):
                         ret[release_name]["package_type"] = package_type
                         ret[release_name]["upload_time"] = dateparse(upload_time)
