@@ -20,9 +20,10 @@ python = "^3.9.5"
 click = "^8.0.1"
 requests = "^2.25.1"
 python-dateutil = "^2.8.1"
-pydantic = "^1.8.2"
+pydantic = {extras = ["email", "dotenv"], version = "^1.8.2"}
 types-requests = "^2.25.0"
 types-python-dateutil = "^0.1.4"
+fastapi = "^0.68.0"
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.4"

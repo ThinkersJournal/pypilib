@@ -19,24 +19,19 @@ which is:
 :license: MIT, see LICENSE for more details.
 """
 from __future__ import division
-
-import re
-from collections import OrderedDict
-from datetime import datetime
-from typing import Dict
-from typing import List
-from typing import Tuple
-from typing import Union
-from typing import Protocol
+import json
+from pprint import pprint
+from typing import Any, Optional, Protocol
 from abc import abstractmethod
-
-import pydantic
+from pydantic import AnyUrl, BaseModel, HttpUrl, PositiveInt
+from pydantic.dataclasses import dataclass
+from . import pypi_model
 import requests
-from dateutil.parser import parse as dateparse
 
-DEFAULT_PYPI = "https://pypi.python.org/pypi"
+DEFAULT_PYPI = "https://pypi.org/pypi/{package_name}/json"
+DEFAULT_PYPI_HOST = "pypi.org"
 DEFAULT_CLIENT = requests.Session()
-TIMEOUT = 5
+HTTP_REQUEST_TIMEOUT = 5  # 5 seconds max to pull data from pypi
 
 
 # Error Classes
@@ -55,163 +50,56 @@ class NotFoundError(PackageError):
     pass
 
 
+@dataclass
+class Package(BaseModel):
+    """Represents a package from pypi"""
+
+    package_data: pypi_model.Model
+
+    def __init__(
+        self,
+        package_name: str,
+        pypi: Optional[AnyUrl] = None,
+        client: "HTTPClient" = DEFAULT_CLIENT,
+        time_out: PositiveInt = HTTP_REQUEST_TIMEOUT,
+        **data: Any
+    ) -> None:
+        super().__init__(**data)
+        if pypi is None:
+            pypi = HttpUrl(
+                url=DEFAULT_PYPI.format(package_name=package_name),
+                scheme="https",
+                host=DEFAULT_PYPI_HOST,
+            )
+        response = client.get(
+            url=HttpUrl(
+                url=pypi.format(package_name=package_name),
+                scheme="https",
+                host="pypi.org",
+            )
+        )
+        json_data = response.json()
+        self.package_data = json.loads(json_data)
+
+    def get_author(self) -> str:
+        return self.package_data.info.author
+
+
 # Protocols for HTTP Clients
 # ##########################
+
 
 class HTTPResponse(Protocol):
     """Defines interface needed from HTTP Responses."""
 
     @abstractmethod
-    def json() -> dict:
+    def json(self) -> str:
         raise NotImplementedError
-        
+
+
 class HTTPClient(Protocol):
     """Defines interface needed from HTTP Clients."""
 
     @abstractmethod
-    def get(self, URL: str) -> HTTPResponse:
+    def get(self, url: AnyUrl) -> HTTPResponse:
         raise NotImplementedError
-
-
-# Warehouse(PyPi) JSON API Wrapper
-# ################################
-
-
-@pydantic.dataclasses.dataclass
-class Package:
-    """Package retrieves and contains all data from PyPi about a package."""
-
-    # Create alias for the dict needed to store individual release data
-    Release = dict[str, Union[str, dict[str, dict[str, int]], int, bool]]
-
-    # Define fields of this dataclass
-    info: Dict[str, Union[str, List[str], Dict[str, Union[int, str]]]]
-    last_serial: int
-    releases: Dict[str, List[Dict[str, Release]]]
-    urls: List[Dict[str, Union[str, Dict[str, str], int, bool]]]
-
-    def __init__(
-        self,
-        name: str,
-        client: HTTPClient = DEFAULT_CLIENT,
-        pypi_url: str = DEFAULT_PYPI,
-    ):
-        """__init__ populates a new Package class from PyPi.
-
-        :param name: Name of package.
-        :type name: str
-        :param client: An HTTP Client, defaults to requests.Session()
-        :type client: Any class with a get() method, optional
-        :param pypi_url: PyPi URL, defaults to https://pypi.python.org/pypi
-        :type pypi_url: str, optional
-        :raises NotFoundError: when package isn't found.
-        :raises PackageError: when there is an unknown package error.
-        """
-        
-        self.name: str = name
-        url = "{pypi_url}/{name}/json".format(pypi_url=pypi_url, name=name)
-        resp = client.get(url, timeout=TIMEOUT)
-        if resp.status_code == 404:
-            raise NotFoundError("Package not found")
-        data = resp.json()
-        if isinstance(data, dict):
-            self.info = data["info"]
-            self.last_serial = data["last_serial"]
-            self.releases = data["releases"]
-            self.urls = data["urls"]
-        else:
-            raise PackageError("SimpleJSON unable to parse package data")
-
-    def versions(self) -> List[str]:
-        """versions returns a list of versions of the package on PyPi."""
-        return list(self.releases.keys())
-
-    def release_dates(self) -> OrderedDict[str, Dict[str, Union[str, datetime]]]:
-        """release_dates returns release names, types, and upload dates/times.
-        :return: Mapping from release names to package types to date/times
-        :return_type: OrderedDict[str, Dict[str, datetime]]
-        """
-        ret = OrderedDict()
-        for release_name in self.versions():
-            for a_release_record in self.releases[release_name]:
-                for a_file_release_record in a_release_record:
-                    package_type = a_file_release_record["package_type"]
-                    upload_time = a_file_release_record["upload_time"]
-                    if isinstance(package_type, str) and isinstance(upload_time, str):
-                        ret[release_name]["package_type"] = package_type
-                        ret[release_name]["upload_time"] = dateparse(upload_time)
-        return ret
-
-    def author(self) -> str:
-        """author returns a string containing the author's name."""
-        author = self.info["author"]
-        if isinstance(author, str):
-            return author
-        return ""
-
-    def description(self) -> str:
-        """description returns a string containing the package description."""
-        description = self.info["description"]
-        if isinstance(description, str):
-            return description
-        return ""
-
-    def summary(self) -> str:
-        """summary returns a string containing the summary of the package."""
-        summary = self.info["summary"]
-        if isinstance(summary, str):
-            return summary
-        return ""
-
-    def author_email(self) -> str:
-        """author_email returns a string containing the author's email."""
-        author_email = self.info["author_email"]
-        if isinstance(author_email, str):
-            return author_email
-        return ""
-
-    def maintainer(self) -> str:
-        """maintainer returns a string containing the maintainer's name."""
-        maintainer = self.info["maintainer"]
-        if isinstance(maintainer, str):
-            return maintainer
-        return ""
-
-    def maintainer_email(self) -> str:
-        """maintainer_email returns a string containing maintainer's email."""
-        maintainer_email = self.info["maintainer_email"]
-        if isinstance(maintainer_email, str):
-            return maintainer_email
-        return ""
-
-    def license(self) -> str:
-        """license returns a string stating the license of the package."""
-        license = self.info["license"]
-        if isinstance(license, str):
-            return license
-        return ""
-
-    def package_url(self) -> str:
-        """package_url returns a string containing the package's URL."""
-        package_url = self.info["package_url"]
-        if isinstance(package_url, str):
-            return package_url
-        return ""
-
-    def home_page(self) -> str:
-        """home_page returns a string containing the package's home page."""
-        home_page = self.info["home_page"]
-        if isinstance(home_page, str):
-            return home_page
-        return ""
-
-    def docs_url(self) -> str:
-        """docs_url returns a string of the URL for the package's docs."""
-        docs_url = self.info["docs_url"]
-        if isinstance(docs_url, str):
-            return docs_url
-        return ""
-
-    def __repr__(self) -> str:
-        """Returns a string detailing which package this is."""
-        return "<Package(name={0!r})>".format(self.name)

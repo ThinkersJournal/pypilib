@@ -1,19 +1,21 @@
 """pydantic model for pypi project info"""
 
 from __future__ import annotations
+from datetime import datetime
 
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, validator
 from pydantic.networks import AnyUrl, EmailStr
+from pydantic.types import PositiveInt
 
 
 class Downloads(BaseModel):
     """Download counts"""
 
-    last_day: int
-    last_month: int
-    last_week: int
+    last_day: PositiveInt
+    last_month: PositiveInt
+    last_week: PositiveInt
 
 
 class ProjectUrls(BaseModel):
@@ -30,14 +32,14 @@ class Info(BaseModel):
 
     author: str
     author_email: EmailStr
-    bugtrack_url: AnyUrl
+    bugtrack_url: Optional[AnyUrl]
     classifiers: List[str]
     description: str
     description_content_type: str
-    docs_url: AnyUrl
-    download_url: AnyUrl
+    docs_url: Optional[AnyUrl]
+    download_url: Optional[AnyUrl]
     downloads: Downloads
-    home_page: str
+    home_page: Optional[AnyUrl]
     keywords: str
     license: str
     maintainer: str
@@ -53,14 +55,26 @@ class Info(BaseModel):
     summary: str
     version: str
     yanked: bool
-    yanked_reason: Any
+    yanked_reason: Optional[str]
 
 
 class Digests(BaseModel):
     """Digests for verifying downloads"""
 
-    md5: str
-    sha256: str
+    md5: bytes
+    sha256: bytes
+
+    @validator("md5")
+    def validate_md5(cls, value_of_md5: bytes) -> bytes:
+        if len(value_of_md5) is not 16:
+            raise ValueError("md5 must be 128 bits in length")
+        return value_of_md5
+
+    @validator("sha256")
+    def validate_sha256(cls, value_of_sha256: bytes) -> bytes:
+        if len(value_of_sha256) is not 32:
+            raise ValueError("sha256 must be 256 bits in length")
+        return value_of_sha256
 
 
 class Release(BaseModel):
@@ -68,19 +82,19 @@ class Release(BaseModel):
 
     comment_text: str
     digests: Digests
-    downloads: int
+    downloads: PositiveInt
     filename: str
     has_sig: bool
     md5_digest: str
     packagetype: str
     python_version: str
     requires_python: Any
-    size: int
-    upload_time: str
-    upload_time_iso_8601: str
+    size: PositiveInt
+    upload_time: datetime
+    upload_time_iso_8601: datetime
     url: AnyUrl
     yanked: bool
-    yanked_reason: Any
+    yanked_reason: Optional[str]
 
 
 class Url(BaseModel):
@@ -91,16 +105,22 @@ class Url(BaseModel):
     downloads: int
     filename: str
     has_sig: bool
-    md5_digest: str
+    md5_digest: bytes
     packagetype: str
     python_version: str
     requires_python: str
-    size: int
-    upload_time: str
-    upload_time_iso_8601: str
+    size: PositiveInt
+    upload_time: datetime
+    upload_time_iso_8601: datetime
     url: AnyUrl
     yanked: bool
-    yanked_reason: Any
+    yanked_reason: Optional[str]
+
+    @validator("md5_digest")
+    def validate_md5(cls, value_of_md5: bytes) -> bytes:
+        if len(value_of_md5) is not 16:
+            raise ValueError("md5 must be 128 bits in length")
+        return value_of_md5
 
 
 class Model(BaseModel):
