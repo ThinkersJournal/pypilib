@@ -22,6 +22,9 @@ pypilib
 .. |Tests| image:: https://github.com/ciresnave/pypilib/workflows/Tests/badge.svg
    :target: https://github.com/ciresnave/pypilib/actions?workflow=Tests
    :alt: Tests
+.. image:: https://deepsource.io/gh/ciresnave/pypilib.svg/?label=active+issues&show_trend=true&token=mlHeUmbMU2MpgZZqEm886SUT
+  :target: https://deepsource.io/gh/ciresnave/pypilib/?ref=repository-badge
+  :alt: DeepSource.io Active Issues
 .. |Codecov| image:: https://codecov.io/gh/ciresnave/pypilib/branch/main/graph/badge.svg
    :target: https://codecov.io/gh/ciresnave/pypilib
    :alt: Codecov
