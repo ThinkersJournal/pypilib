@@ -67,14 +67,14 @@ class Digests(BaseModel):
     @validator("md5")
     @staticmethod
     def validate_md5(value_of_md5: bytes) -> bytes:
-        if len(value_of_md5) is not 16:
+        if len(value_of_md5) != 16:
             raise ValueError("md5 must be 128 bits in length")
         return value_of_md5
 
     @validator("sha256")
     @staticmethod
     def validate_sha256(value_of_sha256: bytes) -> bytes:
-        if len(value_of_sha256) is not 32:
+        if len(value_of_sha256) != 32:
             raise ValueError("sha256 must be 256 bits in length")
         return value_of_sha256
 
@@ -121,7 +121,7 @@ class Url(BaseModel):
     @validator("md5_digest")
     @staticmethod
     def validate_md5(value_of_md5: bytes) -> bytes:
-        if len(value_of_md5) is not 16:
+        if len(value_of_md5) != 16:
             raise ValueError("md5 must be 128 bits in length")
         return value_of_md5
 
