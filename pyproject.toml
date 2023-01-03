@@ -27,7 +27,7 @@ fastapi = "^0.88.0"
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.5"
-coverage = {extras = ["toml"], version = "^5.4"}
+coverage = {extras = ["toml"], version = "^7.0"}
 safety = "^1.10.3"
 mypy = "^0.910"
 typeguard = "^2.13.3"
