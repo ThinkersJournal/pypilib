@@ -35,7 +35,7 @@ xdoctest = {extras = ["colors"], version = "^1.1.1"}
 sphinx = "^5.1.1"
 sphinx-autobuild = "^2021.3.14"
 pre-commit = "^3.3.3"
-flake8 = "^6.0.0"
+flake8 = "^6.1.0"
 black = "^23.7"
 flake8-bandit = "^4.1.1"
 flake8-bugbear = "^23.7.10"
