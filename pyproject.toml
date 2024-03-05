@@ -19,7 +19,7 @@ Changelog = "https://github.com/ciresnave/pypilib/releases"
 python = "^3.9.5"
 click = "^8.1.7"
 requests = "^2.31.0"
-python-dateutil = "^2.8.1"
+python-dateutil = "^2.9.0"
 pydantic = {extras = ["email", "dotenv"], version = "^2.6.3"}
 types-requests = "^2.31.0"
 types-python-dateutil = "^2.8.19"
