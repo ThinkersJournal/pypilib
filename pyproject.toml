@@ -23,7 +23,7 @@ python-dateutil = "^2.9.0"
 pydantic = {extras = ["email", "dotenv"], version = "^2.6.4"}
 types-requests = "^2.31.0"
 types-python-dateutil = "^2.9.0"
-fastapi = "^0.110.0"
+fastapi = "^0.112.2"
 
 [tool.poetry.dev-dependencies]
 pytest = "^8.1.1"
