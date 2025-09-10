@@ -48,7 +48,7 @@ pre-commit-hooks = "^4.6.0"
 sphinx-rtd-theme = "^2.0.0"
 sphinx-click = "^5.1.0"
 Pygments = "^2.18.0"
-pylint = "^3.1.0"
+pylint = "^3.3.8"
 
 [tool.poetry.scripts]
 pypilib = "pypilib.__main__:main"
