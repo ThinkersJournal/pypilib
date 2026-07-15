@@ -1,7 +1,6 @@
 """Test package for Package class instantiation."""
 
 from typing import Any
-from typing import TypeVar
 
 import pytest
 
@@ -3093,8 +3092,6 @@ KNOWN_PIP_DATA = {
     },
 }
 
-T = TypeVar("T")
-
 
 class ExceededMaxNestingDepth(Exception):
     """Error returned when a recursive function has recursed too deep."""
@@ -3121,9 +3118,9 @@ def _Internal_ContainsAllValuesFrom(
     _Internal_ContainsAllValuesFrom recursively ensures all values in x are in y.
 
     :param x: The prospective subset.
-    :type x: T
+    :type x: Any
     :param y: The variable x is a subset of.
-    :type y: T
+    :type y: Any
     :param first_item_must_match: If first key must match value, defaults to False.
     :type first_item_must_match: bool, optional
     :param time_out: Max seconds to compare, defaults to 30.
@@ -3152,18 +3149,18 @@ def _Internal_ContainsAllValuesFrom(
         )
 
     # If outer layer is a mapping we need to check the keys & values
-    if "keys" in dir(x):
-        if "keys" not in dir(y):
+    if hasattr(x, "keys"):
+        if not hasattr(y, "keys"):
             return False
         xkeys = x.keys()
         if set(xkeys) <= y.keys():
             for currentkey in xkeys:
-                if ContainsAllValuesFrom(x[currentkey], y[currentkey]) == False:
+                if not ContainsAllValuesFrom(x[currentkey], y[currentkey]):
                     return False
             return True
 
     # If outer layer is iterable we need to check each item
-    if "__iter__" in dir(x):
+    if hasattr(x, "__iter__"):
         if not set(x) <= y:
             return False
         for current_item in x:
@@ -3171,8 +3168,8 @@ def _Internal_ContainsAllValuesFrom(
             current_item_is_match = ContainsAllValuesFrom(
                 current_item, y[last_match_index]
             )
-            if current_item_is_match == False:
-                if first_item_must_match == True:
+            if not current_item_is_match:
+                if first_item_must_match:
                     return False
                 number_of_remaining_occurances = y.count(current_item) - 1
                 while number_of_remaining_occurances > 0:
@@ -3180,7 +3177,7 @@ def _Internal_ContainsAllValuesFrom(
                     current_item_is_match = ContainsAllValuesFrom(
                         current_item, y[last_match_index]
                     )
-                    if current_item_is_match == True:
+                    if current_item_is_match:
                         return True
                     number_of_remaining_occurances = number_of_remaining_occurances - 1
                 return False
@@ -3196,7 +3193,9 @@ class OrWrappedOperator:
         self.function = function
 
     def __ror__(self, other):
-        return Infix(lambda x, self=self, other=other: self.function(other, x))
+        return OrWrappedOperator(
+            lambda x, self=self, other=other: self.function(other, x)
+        )
 
     def __or__(self, other):
         return self.function(other)
@@ -3240,7 +3239,7 @@ def test_release_dates(pip_Package):
     dict_of_release_dates = pip_Package.release_dates()
     # Check known versions have correct dates/times
     for known_release_name in KNOWN_PIP_DATA["releases"].keys():
-        for known_type in KNOWN_PIP_DATA["releases"][known_release_name].keys:
+        for known_type in KNOWN_PIP_DATA["releases"][known_release_name].keys():
             assert (
                 dict_of_release_dates[known_release_name][known_type]["upload_time"]
                 == KNOWN_PIP_DATA["releases"][known_release_name][known_type][
