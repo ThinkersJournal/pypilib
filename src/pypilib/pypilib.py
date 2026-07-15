@@ -19,13 +19,21 @@ which is:
 :license: MIT, see LICENSE for more details.
 """
 from __future__ import division
+
 import json
-from typing import Any, Optional, Protocol
 from abc import abstractmethod
-from pydantic import AnyUrl, BaseModel, HttpUrl, PositiveInt
-from pydantic.dataclasses import dataclass
-from . import pypi_model
+from typing import Any
+from typing import Optional
+from typing import Protocol
+
 import requests
+from pydantic import AnyUrl
+from pydantic import BaseModel
+from pydantic import HttpUrl
+from pydantic import PositiveInt
+from pydantic.dataclasses import dataclass
+
+from . import pypi_model
 
 DEFAULT_PYPI = "https://pypi.org/pypi/{package_name}/json"
 DEFAULT_PYPI_HOST = "pypi.org"
@@ -51,7 +59,7 @@ class NotFoundError(PackageError):
 
 @dataclass
 class Package(BaseModel):
-    """Represents a package from pypi"""
+    """Represents a package from PyPI."""
 
     package_data: pypi_model.Model
 
@@ -63,6 +71,7 @@ class Package(BaseModel):
         time_out: PositiveInt = HTTP_REQUEST_TIMEOUT,
         **data: Any
     ) -> None:
+        """Load package metadata from PyPI."""
         super().__init__(**data)
         if pypi is None:
             pypi = HttpUrl(
@@ -81,6 +90,7 @@ class Package(BaseModel):
         self.package_data = json.loads(json_data)
 
     def get_author(self) -> str:
+        """Return the package author."""
         return self.package_data.info.author
 
 
@@ -93,6 +103,7 @@ class HTTPResponse(Protocol):
 
     @abstractmethod
     def json(self) -> str:
+        """Return the response body as JSON text."""
         raise NotImplementedError
 
 
@@ -101,4 +112,5 @@ class HTTPClient(Protocol):
 
     @abstractmethod
     def get(self, url: AnyUrl) -> HTTPResponse:
+        """Fetch a URL and return a response object."""
         raise NotImplementedError
