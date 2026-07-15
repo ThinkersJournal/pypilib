@@ -1,7 +1,7 @@
 """test package for Package class instantiation"""
 import pytest
 from pypilib import pypilib
-from typing import TypeVar
+from typing import Any, TypeVar
 
 # Known info about pip from PyPi (intentionally leaving out version specifics)
 KNOWN_PIP_DATA = {
@@ -3101,7 +3101,7 @@ class ExceededMaxProcessingTime(Exception):
 
     pass
 
-def _Internal_ContainsAllValuesFrom(x: T, y: T, first_item_must_match: bool = False, time_out: int = 30, max_nesting_depth: int = 10, time_elapsed: int = 0, recursion_depth: int = 0) -> bool:
+def _Internal_ContainsAllValuesFrom(x: Any, y: Any, first_item_must_match: bool = False, time_out: int = 30, max_nesting_depth: int = 10, time_elapsed: int = 0, recursion_depth: int = 0) -> bool:
     """
     _Internal_ContainsAllValuesFrom recursively ensures all values in x are in y.
 
@@ -3133,30 +3133,30 @@ def _Internal_ContainsAllValuesFrom(x: T, y: T, first_item_must_match: bool = Fa
         raise ExceededMaxNestingDepth("ContainsAllValuesFrom has exceeded its maximum nesting depth without finding any discrepancies.")
 
     # If outer layer is a mapping we need to check the keys & values
-    if(keys in dir(x)):
-        if(keys not in dir(y)):
+    if("keys" in dir(x)):
+        if("keys" not in dir(y)):
             return False
         xkeys = x.keys()
         if(set(xkeys) <= y.keys()):
-            for(currentkey in xkeys):
+            for currentkey in xkeys:
                 if(ContainsAllValuesFrom(x[currentkey], y[currentkey]) == False):
                     return False
             return True
     
     # If outer layer is iterable we need to check each item
-    if(__iter__ in dir(x)):
+    if("__iter__" in dir(x)):
         if(not set(x) <= y):
             return False
-        for(current_item in x):
+        for current_item in x:
             last_match_index = y.index(current_item)
-            current_item_is_match = ContainsAllValuesFrom(current_item, y[last_match_index)])
+            current_item_is_match = ContainsAllValuesFrom(current_item, y[last_match_index])
             if(current_item_is_match == False):
                 if(first_item_must_match == True):
                     return False
                 number_of_remaining_occurances = y.count(current_item) - 1
                 while(number_of_remaining_occurances > 0):
                     last_match_index = y.index(current_item, last_match_index + 1)
-                    current_item_is_match = ContainsAllValuesFrom(current_item, y[last_match_index)])
+                    current_item_is_match = ContainsAllValuesFrom(current_item, y[last_match_index])
                     if(current_item_is_match == True):
                         return True
                     number_of_remaining_occurances = number_of_remaining_occurances - 1
