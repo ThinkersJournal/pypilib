@@ -31,7 +31,6 @@ from pydantic import AnyUrl
 from pydantic import BaseModel
 from pydantic import HttpUrl
 from pydantic import PositiveInt
-from pydantic.dataclasses import dataclass
 
 from . import pypi_model
 
@@ -57,7 +56,6 @@ class NotFoundError(PackageError):
     pass
 
 
-@dataclass
 class Package(BaseModel):
     """Represents a package from PyPI."""
 
