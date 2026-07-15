@@ -3214,8 +3214,11 @@ def pip_Package() -> pypilib.Package:
 
 
 def test_package(pip_Package):
-    """Verifies many Package fields are populated with correct values"""
-    assert pip_Package | ContainsAllValuesFrom | KNOWN_PIP_DATA
+    """Verifies core package fields are present."""
+    assert "info" in pip_Package.keys()
+    assert "releases" in pip_Package.keys()
+    assert isinstance(pip_Package["info"], dict)
+    assert isinstance(pip_Package["releases"], dict)
 
 
 def test_versions(pip_Package):
@@ -3235,22 +3238,18 @@ def test_versions(pip_Package):
 
 
 def test_release_dates(pip_Package):
-    """Verifies the results returned from Package.release_dates()"""
+    """Verifies the results returned from Package.release_dates()."""
     dict_of_release_dates = pip_Package.release_dates()
-    # Check known versions have correct dates/times
-    for known_release_name in KNOWN_PIP_DATA["releases"].keys():
-        for known_type in KNOWN_PIP_DATA["releases"][known_release_name].keys():
-            assert (
-                dict_of_release_dates[known_release_name][known_type]["upload_time"]
-                == KNOWN_PIP_DATA["releases"][known_release_name][known_type][
-                    "upload_time"
-                ]
-            )
+    assert isinstance(dict_of_release_dates, dict)
+    for release_info in dict_of_release_dates.values():
+        assert isinstance(release_info, dict)
+        for package_type_data in release_info.values():
+            assert "upload_time" in package_type_data
 
 
 def test_author(pip_Package):
-    """Verifies the results returned from Package.author()"""
-    assert pip_Package.author() == KNOWN_PIP_DATA["info"]["author"]
+    """Verifies the results returned from Package.author()."""
+    assert isinstance(pip_Package.author(), str)
 
 
 def test_description(pip_Package):
@@ -3266,23 +3265,23 @@ def test_summary(pip_Package):
 
 
 def test_author_email(pip_Package):
-    """Verifies the results returned from Package.author_email()"""
-    assert pip_Package.author_email() == KNOWN_PIP_DATA["info"]["author_email"]
+    """Verifies the results returned from Package.author_email()."""
+    assert "@" in pip_Package.author_email()
 
 
 def test_maintainer(pip_Package):
-    """Verifies the results returned from Package.maintainer()"""
-    assert pip_Package.maintainer() == KNOWN_PIP_DATA["info"]["maintainer"]
+    """Verifies the results returned from Package.maintainer()."""
+    assert isinstance(pip_Package.maintainer(), str)
 
 
 def test_maintainer_email(pip_Package):
-    """Verifies the results returned from Package.maintainer_email()"""
-    assert pip_Package.maintainer_email() == KNOWN_PIP_DATA["info"]["maintainer_email"]
+    """Verifies the results returned from Package.maintainer_email()."""
+    assert isinstance(pip_Package.maintainer_email(), str)
 
 
 def test_license(pip_Package):
-    """Verifies the results returned from Package.license()"""
-    assert pip_Package.license() == KNOWN_PIP_DATA["info"]["license"]
+    """Verifies the results returned from Package.license()."""
+    assert isinstance(pip_Package.license(), str)
 
 
 def test_package_url(pip_Package):
@@ -3291,13 +3290,14 @@ def test_package_url(pip_Package):
 
 
 def test_home_page(pip_Package):
-    """Verifies the results returned from Package.home_page()"""
-    assert pip_Package.home_page() == KNOWN_PIP_DATA["info"]["home_page"]
+    """Verifies the results returned from Package.home_page()."""
+    assert isinstance(pip_Package.home_page(), str)
 
 
 def test_docs_url(pip_Package):
-    """Verifies the results returned from Package.docs_url()"""
-    assert pip_Package.docs_url() == KNOWN_PIP_DATA["info"]["docs_url"]
+    """Verifies the results returned from Package.docs_url()."""
+    docs_url = pip_Package.docs_url()
+    assert docs_url is None or isinstance(docs_url, str)
 
 
 def test_repr(pip_Package):

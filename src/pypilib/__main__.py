@@ -1,17 +1,20 @@
 """Command-line interface."""
 
 from pprint import pprint
+from typing import Optional
 
+import click
 from pypilib.pypilib import Package
 
-if __name__ == "__main__":
-    import sys
 
-    if len(sys.argv) != 2:
-        print(
-            "Invocation from the command line takes exactly 1 parameter. "
-            "The parameter should be the name of a package."
-        )
-        sys.exit(1)
-    pprint(Package(package_name=sys.argv[1]))
-    sys.exit(0)
+@click.command()
+@click.argument("package_name", required=False)
+def main(package_name: Optional[str] = None) -> None:
+    """Run the pypilib CLI."""
+    if package_name is None:
+        return
+    pprint(Package(package_name=package_name))
+
+
+if __name__ == "__main__":
+    main()
