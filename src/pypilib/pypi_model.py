@@ -1,17 +1,22 @@
-"""pydantic model for pypi project info"""
+"""Pydantic model for PyPI project info."""
 
 from __future__ import annotations
+
 from datetime import datetime
+from typing import Any
+from typing import Dict
+from typing import List
+from typing import Optional
 
-from typing import Any, Dict, List, Optional
-
-from pydantic import BaseModel, validator
-from pydantic.networks import AnyUrl, EmailStr
+from pydantic import BaseModel
+from pydantic import validator
+from pydantic.networks import AnyUrl
+from pydantic.networks import EmailStr
 from pydantic.types import PositiveInt
 
 
 class Downloads(BaseModel):
-    """Download counts"""
+    """Download counts."""
 
     last_day: PositiveInt
     last_month: PositiveInt
@@ -19,7 +24,7 @@ class Downloads(BaseModel):
 
 
 class ProjectUrls(BaseModel):
-    """URLs used by the project"""
+    """URLs used by the project."""
 
     Changelog: Optional[AnyUrl]
     Documentation: Optional[AnyUrl]
@@ -28,7 +33,7 @@ class ProjectUrls(BaseModel):
 
 
 class Info(BaseModel):
-    """Basic project info"""
+    """Basic project info."""
 
     author: str
     author_email: EmailStr
@@ -59,7 +64,7 @@ class Info(BaseModel):
 
 
 class Digests(BaseModel):
-    """Digests for verifying downloads"""
+    """Digests for verifying downloads."""
 
     md5: bytes
     sha256: bytes
@@ -67,6 +72,7 @@ class Digests(BaseModel):
     @validator("md5")
     @staticmethod
     def validate_md5(value_of_md5: bytes) -> bytes:
+        """Validate the MD5 digest length."""
         if len(value_of_md5) != 16:
             raise ValueError("md5 must be 128 bits in length")
         return value_of_md5
@@ -74,13 +80,14 @@ class Digests(BaseModel):
     @validator("sha256")
     @staticmethod
     def validate_sha256(value_of_sha256: bytes) -> bytes:
+        """Validate the SHA256 digest length."""
         if len(value_of_sha256) != 32:
             raise ValueError("sha256 must be 256 bits in length")
         return value_of_sha256
 
 
 class Release(BaseModel):
-    """Information about a specific release"""
+    """Information about a specific release."""
 
     comment_text: str
     digests: Digests
@@ -100,7 +107,7 @@ class Release(BaseModel):
 
 
 class Url(BaseModel):
-    """URLs and information about them"""
+    """URLs and information about them."""
 
     comment_text: str
     digests: Digests
@@ -121,13 +128,14 @@ class Url(BaseModel):
     @validator("md5_digest")
     @staticmethod
     def validate_md5(value_of_md5: bytes) -> bytes:
+        """Validate the MD5 digest length."""
         if len(value_of_md5) != 16:
             raise ValueError("md5 must be 128 bits in length")
         return value_of_md5
 
 
 class Model(BaseModel):
-    """Overall project model"""
+    """Overall project model."""
 
     info: Info
     last_serial: int

@@ -1,5 +1,5 @@
 """Test cases for the __main__ module."""
-import subprocess
+
 import pytest
 from click.testing import CliRunner
 

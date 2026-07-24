@@ -19,16 +19,19 @@ which is:
 :license: MIT, see LICENSE for more details.
 """
 from __future__ import division
+
 import json
-from typing import Any, Optional, Protocol
 from abc import abstractmethod
-from pydantic import AnyUrl, BaseModel, HttpUrl, PositiveInt
-from pydantic.dataclasses import dataclass
-from . import pypi_model
+from typing import Any
+from typing import Dict
+from typing import Optional
+from typing import Protocol
+
 import requests
+from pydantic import BaseModel
+from pydantic import PositiveInt
 
 DEFAULT_PYPI = "https://pypi.org/pypi/{package_name}/json"
-DEFAULT_PYPI_HOST = "pypi.org"
 DEFAULT_CLIENT = requests.Session()
 HTTP_REQUEST_TIMEOUT = 5  # 5 seconds max to pull data from pypi
 
@@ -49,39 +52,127 @@ class NotFoundError(PackageError):
     pass
 
 
-@dataclass
 class Package(BaseModel):
-    """Represents a package from pypi"""
+    """Represents a package from PyPI."""
 
-    package_data: pypi_model.Model
+    package_data: Dict[str, Any]
 
     def __init__(
         self,
         package_name: str,
-        pypi: Optional[AnyUrl] = None,
+        pypi: Optional[str] = None,
         client: "HTTPClient" = DEFAULT_CLIENT,
         time_out: PositiveInt = HTTP_REQUEST_TIMEOUT,
         **data: Any
     ) -> None:
-        super().__init__(**data)
+        """Load package metadata from PyPI."""
         if pypi is None:
-            pypi = HttpUrl(
-                url=DEFAULT_PYPI.format(package_name=package_name),
-                scheme="https",
-                host=DEFAULT_PYPI_HOST,
-            )
-        response = client.get(
-            url=HttpUrl(
-                url=pypi.format(package_name=package_name),
-                scheme="https",
-                host="pypi.org",
-            )
-        )
-        json_data = response.json()
-        self.package_data = json.loads(json_data)
+            pypi = DEFAULT_PYPI
+        response = client.get(url=pypi.format(package_name=package_name))
+        response_data = response.json()
+        if isinstance(response_data, str):
+            package_data = json.loads(response_data)
+        else:
+            package_data = response_data
+        super().__init__(package_data=package_data, **data)
 
-    def get_author(self) -> str:
-        return self.package_data.info.author
+    def keys(self) -> Any:
+        """Return top-level keys from package data."""
+        return self.package_data.keys()
+
+    def __getitem__(self, key: str) -> Any:
+        """Return top-level value by key from package data."""
+        return self.package_data[key]
+
+    def versions(self) -> list[str]:
+        """Return all release versions."""
+        releases = self.package_data.get("releases", {})
+        return list(releases.keys())
+
+    def release_dates(self) -> Dict[str, Dict[str, Dict[str, Any]]]:
+        """Return upload times by version and package type."""
+        release_dates: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        for version, release_entries in self.package_data.get("releases", {}).items():
+            release_dates[version] = {}
+            for release in release_entries:
+                package_type = release.get("packagetype")
+                if package_type is not None:
+                    release_dates[version][package_type] = {
+                        "upload_time": release.get("upload_time")
+                    }
+        return release_dates
+
+    def author(self) -> str:
+        """Return the package author."""
+        author = self.package_data["info"].get("author")
+        if author:
+            return author
+        author_email = self.package_data["info"].get("author_email", "")
+        if "<" in author_email:
+            return author_email.split("<", maxsplit=1)[0].strip()
+        return ""
+
+    def description(self) -> str:
+        """Return the package description."""
+        return self.package_data["info"]["description"]
+
+    def summary(self) -> str:
+        """Return the package summary."""
+        return self.package_data["info"]["summary"]
+
+    def author_email(self) -> str:
+        """Return the package author email."""
+        author_email = self.package_data["info"].get("author_email", "")
+        if "<" in author_email and ">" in author_email:
+            return author_email.split("<", maxsplit=1)[1].split(">", maxsplit=1)[0]
+        return author_email
+
+    def maintainer(self) -> str:
+        """Return the package maintainer."""
+        maintainer = self.package_data["info"].get("maintainer")
+        return maintainer or ""
+
+    def maintainer_email(self) -> str:
+        """Return the package maintainer email."""
+        maintainer_email = self.package_data["info"].get("maintainer_email")
+        return maintainer_email or ""
+
+    def license(self) -> str:
+        """Return the package license."""
+        license_value = self.package_data["info"].get("license")
+        return license_value or ""
+
+    def package_url(self) -> str:
+        """Return the package URL."""
+        return self.package_data["info"]["package_url"]
+
+    def home_page(self) -> str:
+        """Return the package home page."""
+        home_page = self.package_data["info"].get("home_page")
+        if home_page:
+            return home_page
+        project_urls = self.package_data["info"].get("project_urls", {})
+        if isinstance(project_urls, dict):
+            homepage_url = project_urls.get("Homepage")
+            if homepage_url:
+                return homepage_url
+        return ""
+
+    def docs_url(self) -> Optional[str]:
+        """Return the package docs URL."""
+        docs_url = self.package_data["info"].get("docs_url")
+        if docs_url:
+            return docs_url
+        project_urls = self.package_data["info"].get("project_urls", {})
+        if isinstance(project_urls, dict):
+            documentation_url = project_urls.get("Documentation")
+            if documentation_url:
+                return documentation_url
+        return None
+
+    def __repr__(self) -> str:
+        """Return a compact package representation."""
+        return f"<Package(name={self.package_data['info']['name']})>"
 
 
 # Protocols for HTTP Clients
@@ -92,7 +183,8 @@ class HTTPResponse(Protocol):
     """Defines interface needed from HTTP Responses."""
 
     @abstractmethod
-    def json(self) -> str:
+    def json(self) -> Any:
+        """Return the response body as JSON text."""
         raise NotImplementedError
 
 
@@ -100,5 +192,6 @@ class HTTPClient(Protocol):
     """Defines interface needed from HTTP Clients."""
 
     @abstractmethod
-    def get(self, url: AnyUrl) -> HTTPResponse:
+    def get(self, url: str) -> HTTPResponse:
+        """Fetch a URL and return a response object."""
         raise NotImplementedError
