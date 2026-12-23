@@ -53,12 +53,14 @@ Methods:
   including releases with no files.
 - ``release_dates()``: ``{version: {package_type: {"upload_time": str}}}``, where
   ``package_type`` is for example ``"sdist"`` or ``"bdist_wheel"``. If a version has several
-  files of one type, the last one listed wins.
+  files of one type, the last one listed wins. A version with no files maps to ``{}``.
 - ``author()``: the ``author`` field, or else the name in ``author_email`` written as
   ``Name <address>``, or else ``""``.
-- ``author_email()``: the address in ``author_email``.
+- ``author_email()``: the address in ``author_email`` (the first, if it lists several), the
+  field as sent if it has no ``<...>``, or ``""``.
 - ``maintainer()``, ``maintainer_email()``, ``license()``: the field, or ``""``.
-- ``summary()``, ``description()``, ``package_url()``: the field exactly as the index sends it.
+- ``summary()``, ``description()``, ``package_url()``: the field exactly as the index sends it, so ``None``
+  for a JSON null and ``KeyError`` if the field is missing.
 - ``home_page()``: the ``home_page`` field, or else ``project_urls["Homepage"]``, or else ``""``.
 - ``docs_url()``: the ``docs_url`` field, or else ``project_urls["Documentation"]``, or else
   ``None``.

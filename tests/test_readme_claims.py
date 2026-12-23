@@ -131,3 +131,18 @@ def test_command_prints_only_the_name(monkeypatch: pytest.MonkeyPatch) -> None:
     ))
     result = CliRunner().invoke(__main__.main, ["demo"])
     assert result.output == "<Package(name=demo)>\n"
+
+
+@pytest.mark.parametrize("info", [{"author_email": None, "author": None}, {}])
+def test_absent_or_null_author_fields_give_empty_strings(info: dict[str, Any]) -> None:
+    package = Package("demo", client=Client())
+    package.package_data = {"info": info}
+    assert package.author() == ""
+    assert package.author_email() == ""
+
+
+def test_several_addresses_give_the_first() -> None:
+    package = Package("demo", client=Client())
+    package.package_data = {"info": {"author_email": "A <a@x.org>, B <b@x.org>"}}
+    assert package.author_email() == "a@x.org"
+    assert package.author() == "A"

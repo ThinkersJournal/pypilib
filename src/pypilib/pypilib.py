@@ -103,7 +103,7 @@ class Package(BaseModel):
         author = self.package_data["info"].get("author")
         if author:
             return author
-        author_email = self.package_data["info"].get("author_email", "")
+        author_email = self.package_data["info"].get("author_email") or ""
         if "<" in author_email:
             return author_email.split("<", maxsplit=1)[0].strip()
         return ""
@@ -118,7 +118,7 @@ class Package(BaseModel):
 
     def author_email(self) -> str:
         """Return the package author email."""
-        author_email = self.package_data["info"].get("author_email", "")
+        author_email = self.package_data["info"].get("author_email") or ""
         if "<" in author_email and ">" in author_email:
             return author_email.split("<", maxsplit=1)[1].split(">", maxsplit=1)[0]
         return author_email
