@@ -1,11 +1,15 @@
 version: 2
 sphinx:
   configuration: docs/conf.py
-formats: all
-python:
-  version: 3.9
-  install:
-    - requirements: docs/requirements.txt
-    - path: .
 build:
-  image: testing
+  os: ubuntu-24.04
+  tools:
+    python: "3.14"
+  jobs:
+    create_environment:
+      - asdf plugin add uv
+      - asdf install uv latest
+      - asdf global uv latest
+      - uv venv "${READTHEDOCS_VIRTUALENV_PATH}"
+    install:
+      - UV_PROJECT_ENVIRONMENT="${READTHEDOCS_VIRTUALENV_PATH}" uv sync --locked --group docs

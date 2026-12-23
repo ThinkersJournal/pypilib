@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 """pypilib - Provides Python code to work with the Python Package Index (PyPi).
 
 Searching for a package to access PyPi I was shocked to find that there wasn't
@@ -16,20 +15,15 @@ As a result, much of the __init__() code for the Package class is from pypi_cli
 which is:
 
 :copyright: (c) 2014 by Steven Loria.
-:license: MIT, see LICENSE for more details.
+:license: MIT, see THIRD-PARTY-NOTICES.rst.
 """
-from __future__ import division
 
 import json
 from abc import abstractmethod
-from typing import Any
-from typing import Dict
-from typing import Optional
-from typing import Protocol
+from typing import Any, Protocol
 
 import requests
-from pydantic import BaseModel
-from pydantic import PositiveInt
+from pydantic import BaseModel, PositiveInt
 
 DEFAULT_PYPI = "https://pypi.org/pypi/{package_name}/json"
 DEFAULT_CLIENT = requests.Session()
@@ -55,12 +49,12 @@ class NotFoundError(PackageError):
 class Package(BaseModel):
     """Represents a package from PyPI."""
 
-    package_data: Dict[str, Any]
+    package_data: dict[str, Any]
 
     def __init__(
         self,
         package_name: str,
-        pypi: Optional[str] = None,
+        pypi: str | None = None,
         client: "HTTPClient" = DEFAULT_CLIENT,
         time_out: PositiveInt = HTTP_REQUEST_TIMEOUT,
         **data: Any
@@ -89,9 +83,9 @@ class Package(BaseModel):
         releases = self.package_data.get("releases", {})
         return list(releases.keys())
 
-    def release_dates(self) -> Dict[str, Dict[str, Dict[str, Any]]]:
+    def release_dates(self) -> dict[str, dict[str, dict[str, Any]]]:
         """Return upload times by version and package type."""
-        release_dates: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        release_dates: dict[str, dict[str, dict[str, Any]]] = {}
         for version, release_entries in self.package_data.get("releases", {}).items():
             release_dates[version] = {}
             for release in release_entries:
@@ -158,7 +152,7 @@ class Package(BaseModel):
                 return homepage_url
         return ""
 
-    def docs_url(self) -> Optional[str]:
+    def docs_url(self) -> str | None:
         """Return the package docs URL."""
         docs_url = self.package_data["info"].get("docs_url")
         if docs_url:

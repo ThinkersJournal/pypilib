@@ -2,7 +2,6 @@
 
 from datetime import datetime
 
-
 project = "pypilib"
 author = "Eric Evans"
 copyright = f"{datetime.now().year}, {author}"
