@@ -1,13 +1,12 @@
 Reference
 =========
 
-.. contents::
-    :local:
-    :backlinks: none
-
-
-pypilib.__main__
-----------------
-
-.. automodule:: pypilib.__main__
+.. automodule:: pypilib.pypilib
    :members:
+
+Command line
+------------
+
+.. click:: pypilib.__main__:main
+   :prog: pypilib
+   :nested: full

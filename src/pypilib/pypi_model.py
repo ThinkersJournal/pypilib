@@ -4,14 +4,9 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
-from pydantic import BaseModel
-from pydantic import validator
-from pydantic.networks import AnyUrl
-from pydantic.networks import EmailStr
+from pydantic import BaseModel, field_validator
+from pydantic.networks import AnyUrl, EmailStr
 from pydantic.types import PositiveInt
 
 
@@ -26,10 +21,10 @@ class Downloads(BaseModel):
 class ProjectUrls(BaseModel):
     """URLs used by the project."""
 
-    Changelog: Optional[AnyUrl]
-    Documentation: Optional[AnyUrl]
-    Homepage: Optional[AnyUrl]
-    Source: Optional[AnyUrl]
+    Changelog: AnyUrl | None
+    Documentation: AnyUrl | None
+    Homepage: AnyUrl | None
+    Source: AnyUrl | None
 
 
 class Info(BaseModel):
@@ -37,14 +32,14 @@ class Info(BaseModel):
 
     author: str
     author_email: EmailStr
-    bugtrack_url: Optional[AnyUrl]
-    classifiers: List[str]
+    bugtrack_url: AnyUrl | None
+    classifiers: list[str]
     description: str
     description_content_type: str
-    docs_url: Optional[AnyUrl]
-    download_url: Optional[AnyUrl]
+    docs_url: AnyUrl | None
+    download_url: AnyUrl | None
     downloads: Downloads
-    home_page: Optional[AnyUrl]
+    home_page: AnyUrl | None
     keywords: str
     license: str
     maintainer: str
@@ -60,7 +55,7 @@ class Info(BaseModel):
     summary: str
     version: str
     yanked: bool
-    yanked_reason: Optional[str]
+    yanked_reason: str | None
 
 
 class Digests(BaseModel):
@@ -69,17 +64,17 @@ class Digests(BaseModel):
     md5: bytes
     sha256: bytes
 
-    @validator("md5")
-    @staticmethod
-    def validate_md5(value_of_md5: bytes) -> bytes:
+    @field_validator("md5")
+    @classmethod
+    def validate_md5(cls, value_of_md5: bytes) -> bytes:
         """Validate the MD5 digest length."""
         if len(value_of_md5) != 16:
             raise ValueError("md5 must be 128 bits in length")
         return value_of_md5
 
-    @validator("sha256")
-    @staticmethod
-    def validate_sha256(value_of_sha256: bytes) -> bytes:
+    @field_validator("sha256")
+    @classmethod
+    def validate_sha256(cls, value_of_sha256: bytes) -> bytes:
         """Validate the SHA256 digest length."""
         if len(value_of_sha256) != 32:
             raise ValueError("sha256 must be 256 bits in length")
@@ -103,7 +98,7 @@ class Release(BaseModel):
     upload_time_iso_8601: datetime
     url: AnyUrl
     yanked: bool
-    yanked_reason: Optional[str]
+    yanked_reason: str | None
 
 
 class Url(BaseModel):
@@ -123,11 +118,11 @@ class Url(BaseModel):
     upload_time_iso_8601: datetime
     url: AnyUrl
     yanked: bool
-    yanked_reason: Optional[str]
+    yanked_reason: str | None
 
-    @validator("md5_digest")
-    @staticmethod
-    def validate_md5(value_of_md5: bytes) -> bytes:
+    @field_validator("md5_digest")
+    @classmethod
+    def validate_md5(cls, value_of_md5: bytes) -> bytes:
         """Validate the MD5 digest length."""
         if len(value_of_md5) != 16:
             raise ValueError("md5 must be 128 bits in length")
@@ -139,5 +134,5 @@ class Model(BaseModel):
 
     info: Info
     last_serial: int
-    releases: Dict[str, Release]
-    urls: List[Url]
+    releases: dict[str, Release]
+    urls: list[Url]
