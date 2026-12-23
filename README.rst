@@ -4,32 +4,68 @@ pypilib
 Read package metadata from the Python Package Index (PyPI). Work in progress: it is not
 published to PyPI and its interface can change.
 
+Install
+-------
+
+Python 3.12 or newer. From a clone of https://github.com/ciresnave/pypilib:
+
+.. code:: console
+
+   $ pip install .
+
 Usage
 -----
 
 .. code:: python
 
-   from pypilib.pypilib import Package
+   from pypilib.pypilib import NotFoundError, Package
 
-   package = Package("pip")
+   try:
+       package = Package("pip")
+   except NotFoundError:
+       raise SystemExit("no such package")
    package.versions()
 
-``Package(name)`` fetches ``https://pypi.org/pypi/<name>/json`` when it is created. Pass
-``pypi=`` (a URL containing ``{package_name}``) to read another index, or ``client=`` to use
-your own HTTP client; its ``get`` is called with ``url`` and ``timeout``. ``time_out`` is that
-timeout in seconds (default 5). A response with status 404 raises
-``pypilib.pypilib.NotFoundError``.
+Import from ``pypilib.pypilib``; the top-level ``pypilib`` package exports nothing. There is
+no async interface.
+
+``Package(package_name, pypi=None, client=..., time_out=5)`` fetches once, when it is
+created, and keeps that response; make a new ``Package`` to refresh it.
+
+- ``pypi``: another index, as a URL filled in with ``str.format(package_name=...)``. The default
+  is ``https://pypi.org/pypi/{package_name}/json``. The name is inserted as given, and the
+  index must answer in PyPI's JSON shape.
+- ``client``: your own HTTP client, by default a shared ``requests.Session``. It is called as
+  ``get(url=..., timeout=...)`` and must return an object with ``json()``. A ``status_code``
+  attribute, if present, is used to detect 404.
+- ``time_out``: seconds passed to the client as ``timeout``.
+
+Errors: status 404 raises ``NotFoundError`` (a subclass of ``PackageError``, in the same
+module). Nothing else is checked or wrapped: connection errors, timeouts and a body that is not
+JSON raise the client's own exceptions, and another error status with a JSON body is not
+detected.
 
 Methods:
 
-- ``keys()`` and ``package["info"]``: the top level of the JSON response.
-- ``versions()``: the release versions, in the order the index returns them.
-- ``release_dates()``: upload time by version and package type.
-- ``author()``, ``author_email()``, ``maintainer()``, ``maintainer_email()``
-- ``summary()``, ``description()``, ``license()``
-- ``package_url()``, ``home_page()``, ``docs_url()``
+- ``keys()`` and ``package["info"]``: the top level of the JSON response; an unknown key raises
+  ``KeyError``.
+- ``versions()``: a list of version strings, in the order the index returns them (not sorted),
+  including releases with no files.
+- ``release_dates()``: ``{version: {package_type: {"upload_time": str}}}``, where
+  ``package_type`` is for example ``"sdist"`` or ``"bdist_wheel"``. If a version has several
+  files of one type, the last one listed wins.
+- ``author()``: the ``author`` field, or else the name in ``author_email`` written as
+  ``Name <address>``, or else ``""``.
+- ``author_email()``: the address in ``author_email``.
+- ``maintainer()``, ``maintainer_email()``, ``license()``: the field, or ``""``.
+- ``summary()``, ``description()``, ``package_url()``: the field exactly as the index sends it.
+- ``home_page()``: the ``home_page`` field, or else ``project_urls["Homepage"]``, or else ``""``.
+- ``docs_url()``: the ``docs_url`` field, or else ``project_urls["Documentation"]``, or else
+  ``None``.
 
-The ``pypilib <name>`` command prints only the package's name.
+The command ``pypilib <name>`` fetches the package and prints ``<Package(name=...)>``, using the
+name as the index spells it. It has no options besides ``--help``, does nothing without a name,
+and ends with a traceback if the package does not exist.
 
 .. github-only
 
