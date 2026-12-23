@@ -62,7 +62,9 @@ class Package(BaseModel):
         """Load package metadata from PyPI."""
         if pypi is None:
             pypi = DEFAULT_PYPI
-        response = client.get(url=pypi.format(package_name=package_name))
+        response = client.get(url=pypi.format(package_name=package_name), timeout=time_out)
+        if getattr(response, "status_code", None) == 404:
+            raise NotFoundError(f"package not found: {package_name}")
         response_data = response.json()
         if isinstance(response_data, str):
             package_data = json.loads(response_data)
@@ -186,6 +188,6 @@ class HTTPClient(Protocol):
     """Defines interface needed from HTTP Clients."""
 
     @abstractmethod
-    def get(self, url: str) -> HTTPResponse:
+    def get(self, url: str, *, timeout: float) -> HTTPResponse:
         """Fetch a URL and return a response object."""
         raise NotImplementedError

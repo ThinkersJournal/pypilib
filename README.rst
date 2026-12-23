@@ -16,7 +16,9 @@ Usage
 
 ``Package(name)`` fetches ``https://pypi.org/pypi/<name>/json`` when it is created. Pass
 ``pypi=`` (a URL containing ``{package_name}``) to read another index, or ``client=`` to use
-your own HTTP client.
+your own HTTP client; its ``get`` is called with ``url`` and ``timeout``. ``time_out`` is that
+timeout in seconds (default 5). A response with status 404 raises
+``pypilib.pypilib.NotFoundError``.
 
 Methods:
 
@@ -26,9 +28,6 @@ Methods:
 - ``author()``, ``author_email()``, ``maintainer()``, ``maintainer_email()``
 - ``summary()``, ``description()``, ``license()``
 - ``package_url()``, ``home_page()``, ``docs_url()``
-
-Known limits: a package that does not exist is not reported as such (the methods raise
-``KeyError``), and the ``time_out`` argument is not passed to the HTTP client.
 
 The ``pypilib <name>`` command prints only the package's name.
 
