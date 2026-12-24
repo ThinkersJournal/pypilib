@@ -4,7 +4,7 @@
 2. Make the command print more than the package name.
 3. Sort `versions()` by release date.
 4. Done: `pypi_model` removed (it rejected real PyPI responses and nothing imported it).
-5. Replace the live tests with recorded responses, keeping one live test.
+5. Done: the 14 tests that read pip use a response recorded 2026-12-24 (`tests/data/pip.json`, the full pypi.org reply, 244 KB); one test, marked `network`, reads pypi.org. Suite offline (sockets blocked, `-m "not network"`): 67 passed; each of `test_versions` and `test_summary` fails when its method is broken by hand.
 6. A fresh reader given only the README uses the library with no guesses; fix what they guess.
 7. Keep dependencies at their latest versions and the newest Python in CI.
 8. Sweep open issues and PRs weekly until each has a disposition.

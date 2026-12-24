@@ -103,7 +103,8 @@ Python 3.13 or newer and `uv <https://docs.astral.sh/uv/>`_:
    $ uv run mypy
    $ uv run pytest
 
-The tests read ``pip`` from pypi.org, so they need network access.
+The tests read a response for ``pip`` recorded on 2026-12-24 (``tests/data/pip.json``); one test, marked
+``network``, reads pypi.org (``pytest -m "not network"`` skips it).
 
 See the `Contributor Guide <CONTRIBUTING.rst>`_.
 

@@ -40,6 +40,7 @@ docs = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["network: reads pypi.org (deselect with -m \"not network\")"]
 
 [tool.mypy]
 files = ["src"]

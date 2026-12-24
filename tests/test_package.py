@@ -1,5 +1,7 @@
 """Test package for Package class instantiation."""
 
+import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -3207,10 +3209,42 @@ class OrWrappedOperator:
 ContainsAllValuesFrom = OrWrappedOperator(_Internal_ContainsAllValuesFrom)
 
 
+class _RecordedReply:
+    """A reply that carries a recorded body."""
+
+    status_code = 200
+
+    def __init__(self, body: Any) -> None:
+        self.body = body
+
+    def json(self) -> Any:
+        return self.body
+
+
+class _RecordedClient:
+    """Answers every request with the response recorded in ``tests/data/pip.json``."""
+
+    def get(self, url: str, timeout: float) -> _RecordedReply:
+        text = (Path(__file__).parent / "data" / "pip.json").read_text(encoding="utf-8")
+        return _RecordedReply(json.loads(text))
+
+
 @pytest.fixture(scope="package")
 def pip_Package() -> pypilib.Package:
-    """Creates an instance of Package with pip loaded"""
-    return pypilib.Package("pip")
+    """Package for pip, read from the response recorded on 2026-12-24 (no network)."""
+    return pypilib.Package("pip", client=_RecordedClient())
+
+
+@pytest.mark.network
+def test_live_pip_is_reachable_and_has_the_recorded_shape():
+    """The one live test: pypi.org still answers for pip in the shape that was recorded."""
+    live = pypilib.Package("pip")
+    recorded = json.loads(
+        (Path(__file__).parent / "data" / "pip.json").read_text(encoding="utf-8")
+    )
+    assert set(live.keys()) == set(recorded)
+    assert set(live["info"]) == set(recorded["info"])
+    assert live["info"]["name"] == "pip"
 
 
 def test_package(pip_Package):
