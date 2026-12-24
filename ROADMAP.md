@@ -1,10 +1,12 @@
 # Roadmap
 
-1. Raise `NotFoundError` for a package the index does not have.
-2. Pass `time_out` to the HTTP client.
-3. Export `Package` from `pypilib` itself.
-4. Make the command print more than the package name.
-5. Sort `versions()` by release date.
-6. Use `pypi_model` in `Package`, or remove it (nothing imports it or tests it).
-7. Test against recorded responses, keeping one live test.
-8. Publish to PyPI.
+1. Export `Package` from `pypilib` itself.
+2. Make the command print more than the package name.
+3. Sort `versions()` by release date.
+4. Use `pypi_model` in `Package`, or remove it (nothing imports it or tests it).
+5. Replace the live tests with recorded responses, keeping one live test.
+6. A fresh reader given only the README uses the library with no guesses; fix what they guess.
+7. Keep dependencies at their latest versions and the newest Python in CI.
+8. Sweep open issues and PRs weekly until each has a disposition.
+9. Mutation test the package and record the tool and baseline.
+10. Publish to PyPI.

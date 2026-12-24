@@ -62,7 +62,9 @@ class Package(BaseModel):
         """Load package metadata from PyPI."""
         if pypi is None:
             pypi = DEFAULT_PYPI
-        response = client.get(url=pypi.format(package_name=package_name))
+        response = client.get(url=pypi.format(package_name=package_name), timeout=time_out)
+        if getattr(response, "status_code", None) == 404:
+            raise NotFoundError(f"package not found: {package_name}")
         response_data = response.json()
         if isinstance(response_data, str):
             package_data = json.loads(response_data)
@@ -101,7 +103,7 @@ class Package(BaseModel):
         author = self.package_data["info"].get("author")
         if author:
             return author
-        author_email = self.package_data["info"].get("author_email", "")
+        author_email = self.package_data["info"].get("author_email") or ""
         if "<" in author_email:
             return author_email.split("<", maxsplit=1)[0].strip()
         return ""
@@ -116,7 +118,7 @@ class Package(BaseModel):
 
     def author_email(self) -> str:
         """Return the package author email."""
-        author_email = self.package_data["info"].get("author_email", "")
+        author_email = self.package_data["info"].get("author_email") or ""
         if "<" in author_email and ">" in author_email:
             return author_email.split("<", maxsplit=1)[1].split(">", maxsplit=1)[0]
         return author_email
@@ -186,6 +188,6 @@ class HTTPClient(Protocol):
     """Defines interface needed from HTTP Clients."""
 
     @abstractmethod
-    def get(self, url: str) -> HTTPResponse:
+    def get(self, url: str, *, timeout: float) -> HTTPResponse:
         """Fetch a URL and return a response object."""
         raise NotImplementedError
