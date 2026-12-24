@@ -27,3 +27,5 @@ Full run on `src/pypilib` at `34cf5e8`: **120 listed, 93 killed, 27 survived, 0 
 | equivalent | 2 | `maxsplit=1` to another number (`pypilib.py` lines 122 and 137) | Only the first piece (line 122) or the text up to the first `>` (line 137) is used (reasoned, not proven) |
 
 Real gaps: 0. 22 + 3 + 2 = 27. The live-network test ran in the baseline.
+
+Counts at `34cf5e8`; later commits: this file only (`git diff --stat 34cf5e8 HEAD`: `MUTATION.md`, 12 insertions). The 2 `maxsplit` survivors are reasoned equivalent, not proven.
