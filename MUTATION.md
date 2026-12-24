@@ -1,15 +1,15 @@
 # Mutation survivors
 
-Tool: cosmic-ray 8.9.0 on `src/pypilib` without `pypi_model`, rounds 3 and 4: 64 of 103 killed, 39 survived, all reasoned, not proven (one of the 39, the `author_email` `maxsplit`, is now killed by a new test; the other 38 are not re-run, so this is a partial rerun until a full run at the final SHA).
+Tool: cosmic-ray 8.9.0 on `src/pypilib`, **full run** at `c144cb7` (`src` is unchanged since; later commits are docs and URLs), Python 3.14.7, per-mutant limit 60 s, baseline `pytest` passed first (60 tests): **103 listed, 76 killed, 27 survived, 0 timeouts, 0 without a test run.** Survivors read from the results database by file and line.
 
 | Class | Count | Mutants | Reason |
 |---|---|---|---|
-| equivalent | 33 | annotation changes (includes those in `__main__.py`) | Survive only under 3.14+ deferred annotations |
-| equivalent | 3 | `__name__` guard comparisons | Agree for the names Python gives the module (reasoned, not proven) |
-| equivalent | 2 | `maxsplit=1` to `2` in `author`, `author_email` | Only the first piece is read |
-| killed by a new test | 1 | `maxsplit=1` to `2`, third site (`author_email`, line 123) | The earlier note calling this "unreachable" was wrong. PyPI metadata is free text, so an address with two `<` can arrive. The result (the text after the first `<` up to the first `>`) is now pinned by `test_an_address_with_two_opening_brackets_keeps_what_follows_the_first`; checked by applying the mutation by hand, the test fails |
-| unreachable | 0 | | |
+| equivalent | 22 | the union operator (BitOr) replaced by another operator in the annotations `str | None` (`__main__.py` line 12, `pypilib.py` line 157; 11 each) | Annotations are not evaluated under 3.14 deferred annotations, so the mutant never runs (reasoned from the mutated line being an annotation) |
+| equivalent | 3 | `==` to `<`, `<=`, `is` in `if __name__ == "__main__"` (`__main__.py` line 19) | The tests import the module by name, so every form is False; reasoned, not proven. A subprocess `python -m pypilib` test would kill `<` and `<=`; not added |
+| equivalent | 2 | `maxsplit=1` to `2` in `author` and `author_email` (`pypilib.py` lines 108 and 123) | Only the first piece is read |
 | logging-only | 0 | | |
+| unreachable | 0 | | |
 | needs-a-slow-test | 0 | | |
 | needs-network | 0 | | |
 
+The third `maxsplit` site (the text after the first `<`) is killed; its test is `test_an_address_with_two_opening_brackets_keeps_what_follows_the_first`, and it also failed when the mutation was applied by hand. Earlier rounds (3 and 4, partial reruns, 64 of 103 killed) are superseded by this run.
