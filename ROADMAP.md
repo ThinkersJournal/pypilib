@@ -8,5 +8,5 @@
 6. A fresh reader given only the README uses the library with no guesses; fix what they guess.
 7. Keep dependencies at their latest versions and the newest Python in CI.
 8. Sweep open issues and PRs weekly until each has a disposition.
-9. Mutation test the package and record the tool and baseline.
+9. Mutation test the package and record the tool and baseline. Baseline 2026-12-24: cosmic-ray 8.9.0 on `src/pypilib`, 55 of 133 mutants killed (equivalent mutants not removed).
 10. Publish to PyPI.
