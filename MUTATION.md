@@ -14,4 +14,16 @@ Tool: cosmic-ray 8.9.0 on `src/pypilib`, **full run** at `c144cb7` (`src` is unc
 
 The third `maxsplit` site (the text after the first `<`) is killed; its test is `test_an_address_with_two_opening_brackets_keeps_what_follows_the_first`, and it also failed when the mutation was applied by hand. Earlier rounds (3 and 4, partial reruns, 64 of 103 killed) are superseded by this run.
 
-Counts at `c144cb7`. `src` is unchanged since (`git diff c144cb7 HEAD -- src` is empty at the head this was written on, `535b0ce` plus this commit); tests were added after the run (the recorded-response fixture, README-claim tests, `tests/test_annotations.py` is on the feature branch only), so the baseline of 60 tests and the survivor classes describe `src`, not today's suite.
+Counts at `c144cb7`; later commits to `2f84865` change only URLs in `pyproject.toml`, `CONTRIBUTING.rst`, `README.rst`, and `MUTATION.md` / `ROADMAP.md` (no `src`, no tests).
+
+## Features branch (cosmic-ray 8.9.0, Python 3.14.7, baseline 73 passed)
+
+Full run on `src/pypilib` at `34cf5e8`: **120 listed, 93 killed, 27 survived, 0 timeouts.**
+
+| Class | Count | Mutants | Reason |
+|---|---|---|---|
+| annotation | 22 | `str \| None` (`__main__.py` line 12, `pypilib.py` line 171), 11 each | Annotations are not evaluated on Python 3.14 |
+| `__name__` guard | 3 | `__main__.py` line 25 | Runs only as a script |
+| equivalent | 2 | `maxsplit=1` to another number (`pypilib.py` lines 122 and 137) | Only the first piece (line 122) or the text up to the first `>` (line 137) is used (reasoned, not proven) |
+
+Real gaps: 0. 22 + 3 + 2 = 27. The live-network test ran in the baseline.
