@@ -3,7 +3,7 @@ name = "pypilib"
 version = "0.2.1"
 description = "Read package metadata from the Python Package Index"
 readme = "README.rst"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = "MIT"
 license-files = ["LICENSE.rst", "THIRD-PARTY-NOTICES.rst"]
 authors = [{ name = "Eric Evans", email = "ciresnave@yahoo.com" }]

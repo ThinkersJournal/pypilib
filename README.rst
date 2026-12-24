@@ -7,7 +7,7 @@ published to PyPI and its interface can change.
 Install
 -------
 
-Python 3.12 or newer. From a clone of https://github.com/ciresnave/pypilib:
+Python 3.13 or newer. From a clone of https://github.com/ciresnave/pypilib:
 
 .. code:: console
 
@@ -75,7 +75,7 @@ and ends with a traceback if the package does not exist.
 Development
 -----------
 
-Python 3.12 or newer and `uv <https://docs.astral.sh/uv/>`_:
+Python 3.13 or newer and `uv <https://docs.astral.sh/uv/>`_:
 
 .. code:: console
 

@@ -41,7 +41,7 @@ Request features on the `Issue Tracker`_.
 How to set up your development environment
 ------------------------------------------
 
-You need Python 3.12+ and `uv <https://docs.astral.sh/uv/>`_.
+You need Python 3.13+ and `uv <https://docs.astral.sh/uv/>`_.
 
 .. code:: console
 
