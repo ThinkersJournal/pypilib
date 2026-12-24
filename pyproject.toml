@@ -17,9 +17,9 @@ dependencies = [
 pypilib = "pypilib.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/ciresnave/pypilib"
-Source = "https://github.com/ciresnave/pypilib"
-Issues = "https://github.com/ciresnave/pypilib/issues"
+Homepage = "https://github.com/ThinkersJournal/pypilib"
+Source = "https://github.com/ThinkersJournal/pypilib"
+Issues = "https://github.com/ThinkersJournal/pypilib/issues"
 
 [build-system]
 requires = ["hatchling>=1.33.0"]

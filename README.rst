@@ -11,7 +11,7 @@ Python 3.13 or newer; ``pip install .`` also installs ``click``, ``pydantic`` an
 
 .. code:: console
 
-   $ git clone https://github.com/ciresnave/pypilib
+   $ git clone https://github.com/ThinkersJournal/pypilib
    $ cd pypilib
    $ pip install .
 
