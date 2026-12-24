@@ -117,3 +117,57 @@ def test_author_falls_back_only_when_empty_and_strips_spaces(
     info: dict[str, Any], expected: str
 ) -> None:
     assert package(**info).author() == expected
+
+
+class _Reply:
+    def __init__(self, data: object) -> None:
+        self.data = data
+
+    def json(self) -> object:
+        return self.data
+
+
+class _Client:
+    def __init__(self, data: object) -> None:
+        self.data = data
+        self.urls: list[str] = []
+
+    def get(self, url: str, timeout: float) -> _Reply:
+        self.urls.append(url)
+        return _Reply(self.data)
+
+
+@pytest.mark.parametrize("project_urls", [None, "x", {}, "missing"])
+def test_a_missing_null_or_odd_project_urls_counts_as_empty(project_urls: object) -> None:
+    info: dict[str, object] = {"name": "N"}
+    if project_urls != "missing":
+        info["project_urls"] = project_urls
+    package = Package("n", client=_Client({"info": info}))
+
+    assert package.home_page() == ""
+    assert package.docs_url() is None
+
+
+def test_project_urls_keys_are_matched_exactly() -> None:
+    urls = {"homepage": "h", "documentation": "d"}
+    package = Package("n", client=_Client({"info": {"name": "N", "project_urls": urls}}))
+
+    assert package.home_page() == "" and package.docs_url() is None
+
+
+def test_the_name_is_not_quoted_and_repr_uses_the_index_spelling() -> None:
+    client = _Client({"info": {"name": "Canon"}})
+    package = Package("My_Pkg x/y", client=client)
+
+    assert client.urls == ["https://pypi.org/pypi/My_Pkg x/y/json"]
+    assert repr(package) == "<Package(name=Canon)>"
+    package["info"]["name"] = "Changed"
+    assert repr(package) == "<Package(name=Changed)>"
+
+
+def test_a_pypi_url_without_the_placeholder_is_used_as_is_and_other_braces_raise() -> None:
+    client = _Client({"info": {"name": "N"}})
+    Package("a", pypi="http://h/fixed", client=client)
+    assert client.urls == ["http://h/fixed"]
+    with pytest.raises(KeyError):
+        Package("a", pypi="http://h/{other}", client=_Client({"info": {}}))

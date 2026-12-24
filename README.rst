@@ -35,8 +35,10 @@ no async interface.
 created, and keeps that response; make a new ``Package`` to refresh it.
 
 - ``pypi``: another index, as a URL filled in with ``str.format(package_name=...)``. The default
-  is ``https://pypi.org/pypi/{package_name}/json``. The name is inserted as given, and the
-  index must answer in PyPI's JSON shape.
+  is ``https://pypi.org/pypi/{package_name}/json``. The name is inserted as given (not quoted or
+  normalised), and the
+  index must answer in PyPI's JSON shape. A URL with no ``{package_name}`` is used as it is; any
+  other ``{...}`` raises ``KeyError``.
 - ``client``: your own HTTP client, by default a shared ``requests.Session`` created when the module
   is imported (no thread-safety is promised). It is an object with a ``get`` method, called as
   ``get(url=..., timeout=...)``, and must return an object with ``json()``. A ``status_code``
@@ -74,6 +76,11 @@ Methods:
 - ``home_page()``: the ``home_page`` field, or else ``project_urls["Homepage"]``, or else ``""``.
 - ``docs_url()``: the ``docs_url`` field, or else ``project_urls["Documentation"]``, or else
   ``None``.
+  For both, a missing, null or non-mapping ``project_urls`` counts as empty, and the key is matched
+  exactly (``"homepage"`` is not ``"Homepage"``).
+- ``repr(package)`` shows the name from ``info``, as the index spells it. The stored response is not
+  copied: ``package["info"]`` is the same dictionary each time, so changing it changes what the
+  methods read.
 
 The command ``pypilib <name>`` fetches the package and prints ``<Package(name=...)>``, using the
 name as the index spells it. It has no options besides ``--help``, prints nothing and exits 0
