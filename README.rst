@@ -67,7 +67,8 @@ Methods:
 - ``author()``: the ``author`` field, or else (when ``author`` is empty, missing or null) the text before the first ``<`` in ``author_email``, without surrounding spaces,
   (``Ann <a@x>, Bo <b@x>`` gives ``Ann``; ``a@x, Bo <b@x>`` gives ``a@x, Bo``), or else ``""`` (also when ``author_email`` has no ``<``). A missing or null
   field counts as empty, here and in the methods below that fall back to ``""`` or ``None`` (not in
-  ``summary()``, ``description()`` and ``package_url()``, which are listed after them).
+  ``summary()``, ``description()`` and ``package_url()``, which return a null as sent and raise
+  ``KeyError`` when the field is missing).
 - ``author_email()``: the address in ``author_email`` (the first, if it lists several), the
   field as sent if it has no ``<...>``, or ``""``.
 - ``maintainer()``, ``maintainer_email()``, ``license()``: the field as sent (an address is not
