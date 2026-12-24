@@ -7,7 +7,7 @@ published to PyPI and its interface can change.
 Install
 -------
 
-Python 3.13 or newer:
+Python 3.13 or newer; ``pip install .`` also installs ``click``, ``pydantic`` and ``requests``:
 
 .. code:: console
 
@@ -47,7 +47,7 @@ module). Nothing else is checked or wrapped: connection errors, timeouts and a b
 JSON raise the client's own exceptions, and another error status with a JSON body is not
 detected: its body is stored like any other, so ``versions()`` returns ``[]`` if it has no
 ``releases`` and the methods that read ``info`` raise ``KeyError``. With the default client,
-catch ``requests.RequestException``, which also covers a body that is not JSON.
+catch ``requests.RequestException``, which also covers a body that is not JSON. A body that is JSON but not an object (a list, a number or null) raises pydantic's ``ValidationError`` (a ``ValueError``), which it does not cover.
 
 Methods:
 
@@ -57,10 +57,10 @@ Methods:
   including releases with no files.
 - ``release_dates()``: ``{version: {package_type: {"upload_time": str}}}``, where
   ``package_type`` is for example ``"sdist"`` or ``"bdist_wheel"``. If a version has several
-  files of one type, the last one listed wins. The time is the string the index sends; pypi.org
+  files of one type, the last one listed wins. A file with no ``packagetype`` is skipped. The time is the string the index sends (``None`` if it sends none); pypi.org
   sends UTC without an offset, as in ``2024-02-03T09:53:09``. A version with no files maps to ``{}``.
-- ``author()``: the ``author`` field, or else the name in ``author_email`` written as
-  ``Name <address>`` (the first name, if it lists several), or else ``""``. A missing or null
+- ``author()``: the ``author`` field, or else the text before the first ``<`` in ``author_email``
+  (``Ann <a@x>, Bo <b@x>`` gives ``Ann``; ``a@x, Bo <b@x>`` gives ``a@x, Bo``), or else ``""``. A missing or null
   field counts as empty, here and in the methods below that fall back to ``""`` or ``None``.
 - ``author_email()``: the address in ``author_email`` (the first, if it lists several), the
   field as sent if it has no ``<...>``, or ``""``.

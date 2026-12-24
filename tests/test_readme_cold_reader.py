@@ -1,0 +1,71 @@
+"""README statements added after a cold reader's guesses; each is checked against the code."""
+
+import tomllib
+from pathlib import Path
+from typing import Any
+
+import pydantic
+import pytest
+
+from pypilib.pypilib import Package
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class Reply:
+    status_code = 200
+
+    def __init__(self, body: Any) -> None:
+        self.body = body
+
+    def json(self) -> Any:
+        return self.body
+
+
+class Client:
+    def __init__(self, body: Any) -> None:
+        self.body = body
+
+    def get(self, url: str, timeout: float) -> Reply:
+        return Reply(self.body)
+
+
+def package(**info: Any) -> Package:
+    return Package("demo", client=Client({"info": info, "releases": {}}))
+
+
+@pytest.mark.parametrize("body", [[1, 2], 3, None])
+def test_a_body_that_is_json_but_not_an_object_raises_validation_error(body: Any) -> None:
+    with pytest.raises(pydantic.ValidationError) as caught:
+        Package("demo", client=Client(body))
+
+    assert isinstance(caught.value, ValueError)
+
+
+@pytest.mark.parametrize(
+    ("author_email", "expected"),
+    [
+        ("Ann <a@x.org>, Bo <b@x.org>", "Ann"),
+        ("a@x.org, Bo <b@x.org>", "a@x.org, Bo"),
+    ],
+)
+def test_author_is_the_text_before_the_first_angle_bracket(
+    author_email: str, expected: str
+) -> None:
+    assert package(author=None, author_email=author_email).author() == expected
+
+
+def test_release_dates_skip_files_without_a_type_and_allow_no_time() -> None:
+    releases = {"1": [{"upload_time": "2024-02-03T09:53:09"}, {"packagetype": "sdist"}]}
+    body = {"info": {}, "releases": releases}
+
+    assert Package("demo", client=Client(body)).release_dates() == {
+        "1": {"sdist": {"upload_time": None}}
+    }
+
+
+def test_installing_brings_click_pydantic_and_requests() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    names = {d.split(">")[0].split("=")[0].split("[")[0] for d in project["dependencies"]}
+
+    assert names == {"click", "pydantic", "requests"}

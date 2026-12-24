@@ -1,0 +1,26 @@
+# Cold-reader trial, second reader (2026-12-24)
+
+Reader: a fresh model agent given the README text only, no tools, no code. It is a README trial. README text edited after it (below) is **untrialled**.
+
+Guesses it reported, one line each (G = left to guess; **fixed** = README now says it; others left, with the reason):
+
+1. Install brings which dependencies: **fixed** (Install names click, pydantic, requests; test).
+2. `keys()` return type: left (the README says "a dictionary keys view").
+3. `package["info"]` type: left (JSON value as parsed).
+4. `versions()` order: left (stated: the index's order, not sorted).
+5. Package-name case: left (stated: inserted as given; the index decides).
+6. When the shared session is created: left (an implementation detail).
+7. Custom client must have `.get`, not be a bare function: left (stated: "called as `get(url=..., timeout=...)`", an object with `get`).
+8. Client without `status_code` never raises `NotFoundError`: left (stated: used if present).
+9. `pypi` needs `{package_name}`: left (stated as `str.format(package_name=...)`).
+10. Yanked files in `release_dates()`: left (the index's `files` are all listed).
+11. Which methods return `""`, `None` or raise: left (each method's line says).
+12. `project_urls` null or missing in `home_page()`: left (stated: null or missing counts as empty).
+13. What `package_url()` is: left (the field the index sends).
+14. Exact CLI output: left (stated: `<Package(name=...)>`).
+15. Thread-safety of the shared session: left (not claimed).
+16. 404 from a custom index: left (any 404 raises `NotFoundError`, stated).
+17. Whether `Package` supports `in`, `len`, iteration: left (only `keys()` and `[]` are documented).
+18. Non-JSON body and `requests.RequestException`: **fixed** (a JSON body that is not an object raises `ValidationError`, which the catch does not cover; test).
+
+Found by the other pass, which was allowed to read the code (labelled as a code-access pass, not a README trial), and checked by running the code: `author()` is the text before the first `<` (**fixed**, test); `release_dates()` skips files without `packagetype` and `upload_time` can be `None` (**fixed**, test).
