@@ -74,3 +74,11 @@ def test_author_takes_the_first_name_from_several_addresses() -> None:
 
 def test_maintainer_email_is_returned_as_sent() -> None:
     assert package(maintainer_email="Ann <a@x.org>").maintainer_email() == "Ann <a@x.org>"
+
+
+def test_an_address_with_two_opening_brackets_keeps_what_follows_the_first() -> None:
+    """The text is free-form on PyPI, so nothing rules this input out."""
+    odd = package(author=None, author_email="Ann <a<b>@x.org>")
+
+    assert odd.author_email() == "a<b"
+    assert odd.author() == "Ann"
