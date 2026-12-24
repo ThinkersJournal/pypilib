@@ -53,7 +53,8 @@ Methods:
   including releases with no files.
 - ``release_dates()``: ``{version: {package_type: {"upload_time": str}}}``, where
   ``package_type`` is for example ``"sdist"`` or ``"bdist_wheel"``. If a version has several
-  files of one type, the last one listed wins. A version with no files maps to ``{}``.
+  files of one type, the last one listed wins. The time is the string the index sends; pypi.org
+  sends UTC without an offset, as in ``2024-02-03T09:53:09``. A version with no files maps to ``{}``.
 - ``author()``: the ``author`` field, or else the name in ``author_email`` written as
   ``Name <address>``, or else ``""``.
 - ``author_email()``: the address in ``author_email`` (the first, if it lists several), the
