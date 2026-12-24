@@ -103,3 +103,17 @@ def test_yanked_files_are_listed_like_any_other() -> None:
     assert Package("demo", client=Client(body)).release_dates() == {
         "1": {"sdist": {"upload_time": "t"}}
     }
+
+
+@pytest.mark.parametrize(
+    ("info", "expected"),
+    [
+        ({"author": "", "author_email": "Ann  <a@x.org>"}, "Ann"),
+        ({"author": None, "author_email": "a@x.org"}, ""),
+        ({"author": "Kim", "author_email": "Ann <a@x.org>"}, "Kim"),
+    ],
+)
+def test_author_falls_back_only_when_empty_and_strips_spaces(
+    info: dict[str, Any], expected: str
+) -> None:
+    assert package(**info).author() == expected

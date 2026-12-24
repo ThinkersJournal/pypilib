@@ -24,3 +24,7 @@ Guesses it reported, one line each (G = left to guess; **fixed** = README now sa
 18. Non-JSON body and `requests.RequestException`: **fixed** (a JSON body that is not an object raises `ValidationError`, which the catch does not cover; test).
 
 Found by the other pass, which was allowed to read the code (labelled as a code-access pass, not a README trial), and checked by running the code: `author()` is the text before the first `<` (**fixed**, test); `release_dates()` skips files without `packagetype` and `upload_time` can be `None` (**fixed**, test).
+
+## Narrow check (Haiku, 2026-12-24)
+
+Label: a narrow check of the 6 edited sentences only (text pasted, no tools), not a README trial. It found no conflict between them and these gaps, now answered in the README (the text after them is untrialled): `author()` when `author_email` has no `<` (gives `""`), when `author` is empty (falls through), and surrounding spaces (stripped), each with a test; iterating a `Package` ("do not iterate a Package"). Left: the default timeout value (the signature shows `time_out=5`); what a custom client returns (stated: an object with `json()`); two files of one type in a version (stated: the last wins).
