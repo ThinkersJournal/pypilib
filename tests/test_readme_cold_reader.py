@@ -69,3 +69,37 @@ def test_installing_brings_click_pydantic_and_requests() -> None:
     names = {d.split(">")[0].split("=")[0].split("[")[0] for d in project["dependencies"]}
 
     assert names == {"click", "pydantic", "requests"}
+
+
+def test_package_is_not_a_dictionary_beyond_keys_and_item_access() -> None:
+    demo = package(a=1)
+
+    assert "info" in demo.keys()
+    assert demo["info"] == {"a": 1}
+    assert "info" not in demo
+    with pytest.raises(TypeError):
+        len(demo)  # type: ignore[arg-type]
+    assert not hasattr(demo, "get") and not hasattr(demo, "items")
+    with pytest.raises(KeyError):
+        demo["missing"]
+
+
+def test_the_default_client_is_one_session_made_at_import() -> None:
+    import inspect
+
+    import requests
+
+    from pypilib import pypilib
+
+    default = inspect.signature(Package.__init__).parameters["client"].default
+    assert isinstance(default, requests.Session)
+    assert default is pypilib.DEFAULT_CLIENT
+
+
+def test_yanked_files_are_listed_like_any_other() -> None:
+    releases = {"1": [{"packagetype": "sdist", "yanked": True, "upload_time": "t"}]}
+    body = {"info": {}, "releases": releases}
+
+    assert Package("demo", client=Client(body)).release_dates() == {
+        "1": {"sdist": {"upload_time": "t"}}
+    }

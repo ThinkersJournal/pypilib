@@ -37,8 +37,9 @@ created, and keeps that response; make a new ``Package`` to refresh it.
 - ``pypi``: another index, as a URL filled in with ``str.format(package_name=...)``. The default
   is ``https://pypi.org/pypi/{package_name}/json``. The name is inserted as given, and the
   index must answer in PyPI's JSON shape.
-- ``client``: your own HTTP client, by default a shared ``requests.Session``. It is called as
-  ``get(url=..., timeout=...)`` and must return an object with ``json()``. A ``status_code``
+- ``client``: your own HTTP client, by default a shared ``requests.Session`` created when the module
+  is imported (no thread-safety is promised). It is an object with a ``get`` method, called as
+  ``get(url=..., timeout=...)``, and must return an object with ``json()``. A ``status_code``
   attribute, if present, is used to detect 404.
 - ``time_out``: seconds passed to the client as ``timeout``.
 
@@ -52,13 +53,15 @@ catch ``requests.RequestException``, which also covers a body that is not JSON. 
 Methods:
 
 - ``package.keys()`` and ``package["info"]``: the top level of the JSON response, as a dictionary
-  keys view and as the value under that key; an unknown key raises ``KeyError``.
+  keys view and as the value under that key; an unknown key raises ``KeyError``. Nothing else of a
+  dictionary is provided: ``"info" in package`` is ``False`` (use ``"info" in package.keys()``),
+  ``len(package)`` raises ``TypeError``, and there is no ``get`` or ``items``.
 - ``versions()``: a list of version strings, in the order the index returns them (not sorted),
   including releases with no files.
 - ``release_dates()``: ``{version: {package_type: {"upload_time": str}}}``, where
   ``package_type`` is for example ``"sdist"`` or ``"bdist_wheel"``. If a version has several
   files of one type, the last one listed wins. A file with no ``packagetype`` is skipped. The time is the string the index sends (``None`` if it sends none); pypi.org
-  sends UTC without an offset, as in ``2024-02-03T09:53:09``. A version with no files maps to ``{}``.
+  sends UTC without an offset, as in ``2024-02-03T09:53:09``. A version with no files maps to ``{}``. Yanked files are listed like any other.
 - ``author()``: the ``author`` field, or else the text before the first ``<`` in ``author_email``
   (``Ann <a@x>, Bo <b@x>`` gives ``Ann``; ``a@x, Bo <b@x>`` gives ``a@x, Bo``), or else ``""``. A missing or null
   field counts as empty, here and in the methods below that fall back to ``""`` or ``None``.
