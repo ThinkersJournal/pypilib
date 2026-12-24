@@ -28,7 +28,8 @@ Usage
        raise SystemExit("no such package")
    print(package.versions())
 
-Import from ``pypilib.pypilib``; the top-level ``pypilib`` package exports nothing. There is
+``Package``, ``PackageError`` and ``NotFoundError`` can be imported from ``pypilib`` itself
+(``from pypilib import Package``) or from ``pypilib.pypilib``. There is
 no async interface.
 
 ``Package(package_name, pypi=None, client=<shared session>, time_out=5)`` fetches once, when it is
@@ -58,9 +59,12 @@ Methods:
   keys view and as the value under that key; an unknown key raises ``KeyError``. Nothing else of a
   dictionary is provided: ``"info" in package`` is ``False`` (use ``"info" in package.keys()``),
   ``len(package)`` raises ``TypeError``, and there is no ``get`` or ``items``. Do not iterate a ``Package``.
-- ``versions()``: a list of version strings, in the order the index returns them (not sorted),
-  including releases with no files.
-- ``release_dates()``: ``{version: {package_type: {"upload_time": str}}}``, where
+- ``versions()``: a list of version strings, oldest first, including releases with no files. A
+  version is dated by its earliest file with an ``upload_time``; the times are compared as the
+  strings the index sends. Versions with the same date keep the index order, and versions with no
+  dated file come last, in index order.
+- ``release_dates()``: ``{version: {package_type: {"upload_time": str}}}``, with the versions in the
+  order of ``versions()``, where
   ``package_type`` is for example ``"sdist"`` or ``"bdist_wheel"``. If a version has several
   files of one type, the last one listed wins. A file with no ``packagetype`` is skipped. The time is the string the index sends (``None`` if it sends none); pypi.org
   sends UTC without an offset, as in ``2024-02-03T09:53:09``. A version with no files maps to ``{}``. Yanked files are listed like any other.
@@ -85,7 +89,9 @@ Methods:
   methods read.
 
 The command ``pypilib <name>`` fetches the package and prints ``<Package(name=...)>``, using the
-name as the index spells it. It has no options besides ``--help``, prints nothing and exits 0
+name as the index spells it, then four lines: ``version: ``, ``summary: ``, ``home page: `` and
+``author: `` (each empty if the index has no value; ``home page`` and ``author`` are the
+methods of those names). It has no options besides ``--help``, prints nothing and exits 0
 without a name, and ends with a traceback if the package does not exist.
 ``python -m pypilib <name>`` does the same.
 

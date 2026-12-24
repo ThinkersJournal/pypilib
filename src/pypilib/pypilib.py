@@ -57,7 +57,7 @@ class Package(BaseModel):
         pypi: str | None = None,
         client: "HTTPClient" = DEFAULT_CLIENT,
         time_out: PositiveInt = HTTP_REQUEST_TIMEOUT,
-        **data: Any
+        **data: Any,
     ) -> None:
         """Load package metadata from PyPI."""
         if pypi is None:
@@ -81,16 +81,30 @@ class Package(BaseModel):
         return self.package_data[key]
 
     def versions(self) -> list[str]:
-        """Return all release versions."""
+        """Return all release versions, oldest first.
+
+        A version is dated by its earliest dated file. Versions with the same date keep the
+        index order, and versions with no dated file come last, in index order.
+        """
         releases = self.package_data.get("releases", {})
-        return list(releases.keys())
+        dated: list[tuple[str, str]] = []
+        undated: list[str] = []
+        for version, files in releases.items():
+            times = [f.get("upload_time") for f in files if f.get("upload_time")]
+            if times:
+                dated.append((min(times), version))
+            else:
+                undated.append(version)
+        dated.sort(key=lambda pair: pair[0])
+        return [version for _, version in dated] + undated
 
     def release_dates(self) -> dict[str, dict[str, dict[str, Any]]]:
         """Return upload times by version and package type."""
         release_dates: dict[str, dict[str, dict[str, Any]]] = {}
-        for version, release_entries in self.package_data.get("releases", {}).items():
+        releases = self.package_data.get("releases", {})
+        for version in self.versions():
             release_dates[version] = {}
-            for release in release_entries:
+            for release in releases[version]:
                 package_type = release.get("packagetype")
                 if package_type is not None:
                     release_dates[version][package_type] = {
