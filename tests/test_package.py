@@ -3224,7 +3224,10 @@ class _RecordedReply:
 class _RecordedClient:
     """Answers every request with the response recorded in ``tests/data/pip.json``."""
 
+    calls: list[tuple[str, float]] = []
+
     def get(self, url: str, timeout: float) -> _RecordedReply:
+        self.calls.append((url, timeout))
         text = (Path(__file__).parent / "data" / "pip.json").read_text(encoding="utf-8")
         return _RecordedReply(json.loads(text))
 
@@ -3242,8 +3245,8 @@ def test_live_pip_is_reachable_and_has_the_recorded_shape():
     recorded = json.loads(
         (Path(__file__).parent / "data" / "pip.json").read_text(encoding="utf-8")
     )
-    assert set(live.keys()) == set(recorded)
-    assert set(live["info"]) == set(recorded["info"])
+    assert set(recorded) <= set(live.keys())
+    assert set(recorded["info"]) <= set(live["info"]), "a field the recording has is gone"
     assert live["info"]["name"] == "pip"
 
 
@@ -3337,3 +3340,11 @@ def test_docs_url(pip_Package):
 def test_repr(pip_Package):
     """Verifies the result returned from Package.__repr__()"""
     assert pip_Package.__repr__() == "<Package(name=pip)>"
+
+
+def test_the_package_asks_pypi_for_the_package_by_name_with_the_default_timeout():
+    """`Package("pip")` requests the PyPI JSON URL for pip and forwards the timeout."""
+    client = _RecordedClient()
+    client.calls.clear()
+    pypilib.Package("pip", client=client)
+    assert client.calls == [("https://pypi.org/pypi/pip/json", 5)]

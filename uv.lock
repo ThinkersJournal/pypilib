@@ -674,7 +674,7 @@ wheels = [
 
 [[package]]
 name = "pypilib"
-version = "0.2.1"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
@@ -690,6 +690,7 @@ dev = [
     { name = "types-requests" },
 ]
 docs = [
+    { name = "docutils" },
     { name = "sphinx" },
     { name = "sphinx-click" },
     { name = "sphinx-rtd-theme" },
@@ -710,6 +711,7 @@ dev = [
     { name = "types-requests", specifier = ">=2.33.0.20261030" },
 ]
 docs = [
+    { name = "docutils", specifier = ">=0.23.1" },
     { name = "sphinx", specifier = ">=9.1.1" },
     { name = "sphinx-click", specifier = ">=6.3.0" },
     { name = "sphinx-rtd-theme", specifier = ">=3.1.1" },

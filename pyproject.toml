@@ -1,6 +1,6 @@
 [project]
 name = "pypilib"
-version = "0.2.1"
+version = "0.2.0"
 description = "Read package metadata from the Python Package Index"
 readme = "README.rst"
 requires-python = ">=3.13"
@@ -33,6 +33,7 @@ dev = [
     "types-requests>=2.33.0.20261030",
 ]
 docs = [
+    "docutils>=0.23.1",
     "sphinx>=9.1.1",
     "sphinx-click>=6.3.0",
     "sphinx-rtd-theme>=3.1.1",

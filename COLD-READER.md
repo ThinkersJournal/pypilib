@@ -29,6 +29,8 @@ Found by the other pass, which was allowed to read the code (labelled as a code-
 
 Label: a narrow check of the 6 edited sentences only (text pasted, no tools), not a README trial. It found no conflict between them and these gaps, now answered in the README (the text after them is untrialled): `author()` when `author_email` has no `<` (gives `""`), when `author` is empty (falls through), and surrounding spaces (stripped), each with a test; iterating a `Package` ("do not iterate a Package"). Left: the default timeout value (the signature shows `time_out=5`); what a custom client returns (stated: an object with `json()`); two files of one type in a version (stated: the last wins).
 
+Rounds 2 and 3 and the narrow check below were run across five repositories at once. A finding that names `eeclouds`, `rush`, `eepythontools` or `p2s` belongs to that repository's record, not this one's; the lines naming `pypilib` are this repository's.
+
 ## Round 2 (fresh Sonnet, README only, 2026-12-24)
 Reader guesses were checked against the code; the answerable ones are now README sentences, each with a test that fails when the behaviour is changed by hand. Left: guesses the README already answers (the reader guessed right), vendor-side questions, and behaviour not worth a sentence (thread-safety of the shared session, `Retry-After` is stated not read). A round 3 is needed to confirm no answerable guess remains; the text edited after round 2 is untrialled.
 

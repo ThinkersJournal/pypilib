@@ -14,4 +14,4 @@ Tool: cosmic-ray 8.9.0 on `src/pypilib`, **full run** at `c144cb7` (`src` is unc
 
 The third `maxsplit` site (the text after the first `<`) is killed; its test is `test_an_address_with_two_opening_brackets_keeps_what_follows_the_first`, and it also failed when the mutation was applied by hand. Earlier rounds (3 and 4, partial reruns, 64 of 103 killed) are superseded by this run.
 
-Counts at `c144cb7`; later commits to `2f84865` change only URLs in `pyproject.toml`, `CONTRIBUTING.rst`, `README.rst`, and `MUTATION.md` / `ROADMAP.md` (no `src`, no tests).
+Counts at `c144cb7`. `src` is unchanged since (`git diff c144cb7 HEAD -- src` is empty at the head this was written on, `535b0ce` plus this commit); tests were added after the run (the recorded-response fixture, README-claim tests, `tests/test_annotations.py` is on the feature branch only), so the baseline of 60 tests and the survivor classes describe `src`, not today's suite.

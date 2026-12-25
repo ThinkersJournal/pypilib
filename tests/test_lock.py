@@ -1,3 +1,4 @@
+import re
 import tomllib
 from pathlib import Path
 
@@ -10,4 +11,10 @@ def test_locked_docutils_has_the_tex_injection_fixes() -> None:
     versions = [p["version"] for p in lock["package"] if p["name"] == "docutils"]
 
     assert versions
-    assert all(tuple(map(int, v.split("."))) >= (0, 23, 1) for v in versions), versions
+
+    def numbers(version: str) -> tuple[int, ...]:
+        match = re.match(r"\d+(\.\d+)*", version)
+        assert match, version
+        return tuple(int(part) for part in match.group().split("."))
+
+    assert all(numbers(v) >= (0, 23, 1) for v in versions), versions
