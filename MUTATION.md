@@ -33,3 +33,9 @@ Counts at `34cf5e8`; later commits: this file only (`git diff --stat 34cf5e8 HEA
 ## Rerun at the pushed head `39e650a` (2026-12-25)
 
 cosmic-ray 8.9.0 on `src/pypilib`, Python 3.14.7, baseline 73 passed first: **120 listed, 93 killed, 27 survived, 0 timeouts**, the same counts as at `34cf5e8`. Survivors by file and line: 22 `X | None` annotations (`__main__.py` 12, `pypilib.py` 171; 11 each), 3 `__name__` guard (`__main__.py` 25), 2 `maxsplit` (`pypilib.py` 122, 137). Annotation survivors are reasoned equivalent (annotations are not evaluated on 3.14); not re-run on 3.13 here, but the eepythontools 3.13 run shows the same class is killed there.
+
+## After new tests, at `38f7a59` (2026-12-25)
+
+Two tests added in `tests/test_annotations.py`: every annotation on `Package` and on the command evaluates (Python 3.14 does not evaluate them at import, so no other test noticed a broken one), and `python -m pypilib --help` prints the usage. Each is red on its break by hand under 3.14 (`str ^ None` at `pypilib.py` 171 and `__main__.py` 12; `==` to `<` at `__main__.py` 25), where the earlier 72 tests stay green.
+
+cosmic-ray 8.9.0 on `src/pypilib`, Python 3.14.7, baseline 77 passed first: **120 listed, 116 killed, 4 survived, 0 timeouts.** The 22 annotation mutants and the `<` guard mutant are now killed. The 4 left: `==` to `<=` and to `is` on the `__name__` guard (`__main__.py` 25: `<=` is true for equal strings, `is` is true for the interned `"__main__"`), and `maxsplit=1` to `2` at `pypilib.py` 122 and 137, where only element `[0]` of the split is read (the first `split("<")` in `author_email`, where `[1]` is read, is killed). Reasoned equivalent, not proven.
