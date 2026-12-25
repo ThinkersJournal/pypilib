@@ -29,3 +29,7 @@ Full run on `src/pypilib` at `34cf5e8`: **120 listed, 93 killed, 27 survived, 0 
 Real gaps: 0. 22 + 3 + 2 = 27. The live-network test ran in the baseline.
 
 Counts at `34cf5e8`; later commits: this file only (`git diff --stat 34cf5e8 HEAD`: `MUTATION.md`, 12 insertions). The 2 `maxsplit` survivors are reasoned equivalent, not proven.
+
+## Rerun at the pushed head `39e650a` (2026-12-25)
+
+cosmic-ray 8.9.0 on `src/pypilib`, Python 3.14.7, baseline 73 passed first: **120 listed, 93 killed, 27 survived, 0 timeouts**, the same counts as at `34cf5e8`. Survivors by file and line: 22 `X | None` annotations (`__main__.py` 12, `pypilib.py` 171; 11 each), 3 `__name__` guard (`__main__.py` 25), 2 `maxsplit` (`pypilib.py` 122, 137). Annotation survivors are reasoned equivalent (annotations are not evaluated on 3.14); not re-run on 3.13 here, but the eepythontools 3.13 run shows the same class is killed there.
