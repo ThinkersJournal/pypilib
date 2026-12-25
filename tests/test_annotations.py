@@ -28,3 +28,17 @@ def test_the_command_annotations_can_be_evaluated():
 def test_docs_url_is_annotated_as_a_string_or_none():
     """docs_url says it returns a string or None."""
     assert typing.get_type_hints(Package.docs_url)["return"] == (str | None)
+
+
+def test_running_the_module_starts_the_command():
+    """`python -m pypilib --help` prints the usage, so the module guard runs main."""
+    import subprocess
+    import sys
+
+    done = subprocess.run(
+        [sys.executable, "-m", "pypilib", "--help"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "Usage:" in done.stdout
