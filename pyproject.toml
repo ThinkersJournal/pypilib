@@ -1,15 +1,15 @@
 [project]
 name = "pypilib"
-version = "0.2.0"
+version = "0.3.0"
 description = "Read package metadata from the Python Package Index"
 readme = "README.rst"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = "MIT"
 license-files = ["LICENSE.rst", "THIRD-PARTY-NOTICES.rst"]
 authors = [{ name = "Eric Evans", email = "ciresnave@yahoo.com" }]
 dependencies = [
     "click>=8.5.1",
-    "pydantic[email]>=2.14.4",
+    "pydantic>=2.14.4",
     "requests>=2.34.2",
 ]
 
@@ -17,9 +17,9 @@ dependencies = [
 pypilib = "pypilib.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/ciresnave/pypilib"
-Source = "https://github.com/ciresnave/pypilib"
-Issues = "https://github.com/ciresnave/pypilib/issues"
+Homepage = "https://github.com/ThinkersJournal/pypilib"
+Source = "https://github.com/ThinkersJournal/pypilib"
+Issues = "https://github.com/ThinkersJournal/pypilib/issues"
 
 [build-system]
 requires = ["hatchling>=1.33.0"]
@@ -33,6 +33,7 @@ dev = [
     "types-requests>=2.33.0.20261030",
 ]
 docs = [
+    "docutils>=0.23.1",
     "sphinx>=9.1.1",
     "sphinx-click>=6.3.0",
     "sphinx-rtd-theme>=3.1.1",
@@ -40,6 +41,7 @@ docs = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["network: reads pypi.org (deselect with -m \"not network\")"]
 
 [tool.mypy]
 files = ["src"]

@@ -12,8 +12,8 @@ Here is a list of important resources for contributors:
 - `Code of Conduct`_
 
 .. _MIT license: https://opensource.org/licenses/MIT
-.. _Source Code: https://github.com/ciresnave/pypilib
-.. _Issue Tracker: https://github.com/ciresnave/pypilib/issues
+.. _Source Code: https://github.com/ThinkersJournal/pypilib
+.. _Issue Tracker: https://github.com/ThinkersJournal/pypilib/issues
 
 How to report a bug
 -------------------
@@ -41,7 +41,7 @@ Request features on the `Issue Tracker`_.
 How to set up your development environment
 ------------------------------------------
 
-You need Python 3.12+ and `uv <https://docs.astral.sh/uv/>`_.
+You need Python 3.13+ and `uv <https://docs.astral.sh/uv/>`_.
 
 .. code:: console
 
@@ -76,6 +76,6 @@ Feel free to submit early, though—we can always iterate on this.
 It is recommended to open an issue before starting work on anything.
 This will allow a chance to talk it over with the owners and validate your approach.
 
-.. _pull request: https://github.com/ciresnave/pypilib/pulls
+.. _pull request: https://github.com/ThinkersJournal/pypilib/pulls
 .. github-only
 .. _Code of Conduct: CODE_OF_CONDUCT.rst

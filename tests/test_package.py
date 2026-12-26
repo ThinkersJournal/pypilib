@@ -1,5 +1,7 @@
 """Test package for Package class instantiation."""
 
+import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -3207,10 +3209,45 @@ class OrWrappedOperator:
 ContainsAllValuesFrom = OrWrappedOperator(_Internal_ContainsAllValuesFrom)
 
 
+class _RecordedReply:
+    """A reply that carries a recorded body."""
+
+    status_code = 200
+
+    def __init__(self, body: Any) -> None:
+        self.body = body
+
+    def json(self) -> Any:
+        return self.body
+
+
+class _RecordedClient:
+    """Answers every request with the response recorded in ``tests/data/pip.json``."""
+
+    calls: list[tuple[str, float]] = []
+
+    def get(self, url: str, timeout: float) -> _RecordedReply:
+        self.calls.append((url, timeout))
+        text = (Path(__file__).parent / "data" / "pip.json").read_text(encoding="utf-8")
+        return _RecordedReply(json.loads(text))
+
+
 @pytest.fixture(scope="package")
 def pip_Package() -> pypilib.Package:
-    """Creates an instance of Package with pip loaded"""
-    return pypilib.Package("pip")
+    """Package for pip, read from the response recorded on 2026-12-24 (no network)."""
+    return pypilib.Package("pip", client=_RecordedClient())
+
+
+@pytest.mark.network
+def test_live_pip_is_reachable_and_has_the_recorded_shape():
+    """The one live test: pypi.org still answers for pip in the shape that was recorded."""
+    live = pypilib.Package("pip")
+    recorded = json.loads(
+        (Path(__file__).parent / "data" / "pip.json").read_text(encoding="utf-8")
+    )
+    assert set(recorded) <= set(live.keys())
+    assert set(recorded["info"]) <= set(live["info"]), "a field the recording has is gone"
+    assert live["info"]["name"] == "pip"
 
 
 def test_package(pip_Package):
@@ -3303,3 +3340,11 @@ def test_docs_url(pip_Package):
 def test_repr(pip_Package):
     """Verifies the result returned from Package.__repr__()"""
     assert pip_Package.__repr__() == "<Package(name=pip)>"
+
+
+def test_the_package_asks_pypi_for_the_package_by_name_with_the_default_timeout():
+    """`Package("pip")` requests the PyPI JSON URL for pip and forwards the timeout."""
+    client = _RecordedClient()
+    client.calls.clear()
+    pypilib.Package("pip", client=client)
+    assert client.calls == [("https://pypi.org/pypi/pip/json", 5)]

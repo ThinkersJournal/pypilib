@@ -7,10 +7,12 @@ published to PyPI and its interface can change.
 Install
 -------
 
-Python 3.12 or newer. From a clone of https://github.com/ciresnave/pypilib:
+Python 3.13 or newer; ``pip install .`` also installs ``click``, ``pydantic`` and ``requests``:
 
 .. code:: console
 
+   $ git clone https://github.com/ThinkersJournal/pypilib
+   $ cd pypilib
    $ pip install .
 
 Usage
@@ -24,58 +26,75 @@ Usage
        package = Package("pip")
    except NotFoundError:
        raise SystemExit("no such package")
-   package.versions()
+   print(package.versions())
 
 Import from ``pypilib.pypilib``; the top-level ``pypilib`` package exports nothing. There is
 no async interface.
 
-``Package(package_name, pypi=None, client=..., time_out=5)`` fetches once, when it is
+``Package(package_name, pypi=None, client=<shared session>, time_out=5)`` fetches once, when it is
 created, and keeps that response; make a new ``Package`` to refresh it.
 
 - ``pypi``: another index, as a URL filled in with ``str.format(package_name=...)``. The default
-  is ``https://pypi.org/pypi/{package_name}/json``. The name is inserted as given, and the
-  index must answer in PyPI's JSON shape.
-- ``client``: your own HTTP client, by default a shared ``requests.Session``. It is called as
-  ``get(url=..., timeout=...)`` and must return an object with ``json()``. A ``status_code``
+  is ``https://pypi.org/pypi/{package_name}/json``. The name is inserted as given (not quoted or
+  normalised), and the
+  index must answer in PyPI's JSON shape. A URL with no ``{package_name}`` is used as it is; any
+  other ``{...}`` raises ``KeyError``.
+- ``client``: your own HTTP client, by default a shared ``requests.Session`` created when the module
+  is imported (no thread-safety is promised). It is an object with a ``get`` method, called as
+  ``get(url=..., timeout=...)``, and must return an object with ``json()``. A ``status_code``
   attribute, if present, is used to detect 404.
 - ``time_out``: seconds passed to the client as ``timeout``.
 
 Errors: status 404 raises ``NotFoundError`` (a subclass of ``PackageError``, in the same
 module). Nothing else is checked or wrapped: connection errors, timeouts and a body that is not
 JSON raise the client's own exceptions, and another error status with a JSON body is not
-detected.
+detected: its body is stored like any other, so ``versions()`` returns ``[]`` if it has no
+``releases`` and the methods that read ``info`` raise ``KeyError``. With the default client,
+catch ``requests.RequestException``, which also covers a body that is not JSON. A body that is JSON but not an object (a list, a number or null) raises pydantic's ``ValidationError`` (a ``ValueError``), which it does not cover.
 
 Methods:
 
-- ``keys()`` and ``package["info"]``: the top level of the JSON response; an unknown key raises
-  ``KeyError``.
+- ``package.keys()`` and ``package["info"]``: the top level of the JSON response, as a dictionary
+  keys view and as the value under that key; an unknown key raises ``KeyError``. Nothing else of a
+  dictionary is provided: ``"info" in package`` is ``False`` (use ``"info" in package.keys()``),
+  ``len(package)`` raises ``TypeError``, and there is no ``get`` or ``items``. Do not iterate a ``Package``.
 - ``versions()``: a list of version strings, in the order the index returns them (not sorted),
   including releases with no files.
 - ``release_dates()``: ``{version: {package_type: {"upload_time": str}}}``, where
   ``package_type`` is for example ``"sdist"`` or ``"bdist_wheel"``. If a version has several
-  files of one type, the last one listed wins. The time is the string the index sends; pypi.org
-  sends UTC without an offset, as in ``2024-02-03T09:53:09``. A version with no files maps to ``{}``.
-- ``author()``: the ``author`` field, or else the name in ``author_email`` written as
-  ``Name <address>``, or else ``""``.
+  files of one type, the last one listed wins. A file with no ``packagetype`` is skipped. The time is the string the index sends (``None`` if it sends none); pypi.org
+  sends UTC without an offset, as in ``2024-02-03T09:53:09``. A version with no files maps to ``{}``. Yanked files are listed like any other.
+- ``author()``: the ``author`` field, or else (when ``author`` is empty, missing or null) the text before the first ``<`` in ``author_email``, without surrounding spaces,
+  (``Ann <a@x>, Bo <b@x>`` gives ``Ann``; ``a@x, Bo <b@x>`` gives ``a@x, Bo``), or else ``""`` (also when ``author_email`` has no ``<``). A missing or null
+  field counts as empty, here and in the methods below that fall back to ``""`` or ``None`` (not in
+  ``summary()``, ``description()`` and ``package_url()``, which return a null as sent and raise
+  ``KeyError`` when the field is missing).
 - ``author_email()``: the address in ``author_email`` (the first, if it lists several), the
   field as sent if it has no ``<...>``, or ``""``.
-- ``maintainer()``, ``maintainer_email()``, ``license()``: the field, or ``""``.
+- ``maintainer()``, ``maintainer_email()``, ``license()``: the field as sent (an address is not
+  extracted), or ``""``.
 - ``summary()``, ``description()``, ``package_url()``: the field exactly as the index sends it, so ``None``
   for a JSON null and ``KeyError`` if the field is missing.
 - ``home_page()``: the ``home_page`` field, or else ``project_urls["Homepage"]``, or else ``""``.
 - ``docs_url()``: the ``docs_url`` field, or else ``project_urls["Documentation"]``, or else
   ``None``.
+  For both, a missing, null or non-mapping ``project_urls`` counts as empty, and the key is matched
+  exactly (``"homepage"`` is not ``"Homepage"``).
+- ``repr(package)`` shows the name from ``info``, as the index spells it. The stored response is not
+  copied: ``package["info"]`` is the same dictionary each time, so changing it changes what the
+  methods read.
 
 The command ``pypilib <name>`` fetches the package and prints ``<Package(name=...)>``, using the
-name as the index spells it. It has no options besides ``--help``, does nothing without a name,
-and ends with a traceback if the package does not exist.
+name as the index spells it. It has no options besides ``--help``, prints nothing and exits 0
+without a name, and ends with a traceback if the package does not exist.
+``python -m pypilib <name>`` does the same.
 
 .. github-only
 
 Development
 -----------
 
-Python 3.12 or newer and `uv <https://docs.astral.sh/uv/>`_:
+Python 3.13 or newer and `uv <https://docs.astral.sh/uv/>`_:
 
 .. code:: console
 
@@ -84,7 +103,8 @@ Python 3.12 or newer and `uv <https://docs.astral.sh/uv/>`_:
    $ uv run mypy
    $ uv run pytest
 
-The tests read ``pip`` from pypi.org, so they need network access.
+The tests read a response for ``pip`` recorded on 2026-12-24 (``tests/data/pip.json``); one test, marked
+``network``, reads pypi.org (``pytest -m "not network"`` skips it).
 
 See the `Contributor Guide <CONTRIBUTING.rst>`_.
 

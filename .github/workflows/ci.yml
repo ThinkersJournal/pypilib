@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ["3.12", "3.13", "3.14"]
+        python: ["3.13", "3.14", "3.15"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -23,7 +23,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check
       - run: uv run mypy
-      - run: uv run pytest
+      - run: uv run pytest -m "not network"
       - run: uv build
 
   docs:
