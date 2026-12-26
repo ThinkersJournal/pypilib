@@ -1,6 +1,6 @@
 [project]
 name = "pypilib"
-version = "0.2.0"
+version = "0.3.0"
 description = "Read package metadata from the Python Package Index"
 readme = "README.rst"
 requires-python = ">=3.13"
