@@ -107,3 +107,14 @@ def test_release_dates_follow_the_order_of_versions() -> None:
     package = _releases()
 
     assert list(package.release_dates()) == package.versions()
+
+
+def test_times_are_compared_as_the_strings_the_index_sends() -> None:
+    # As instants "a" (05:00Z) is older than "b" (08:00Z); as strings "b" sorts first.
+    releases = {
+        "a": [_file("sdist", "2020-01-01T10:00:00+05:00")],
+        "b": [_file("sdist", "2020-01-01T08:00:00+00:00")],
+    }
+    package = Package("demo", client=_Client({"info": {"name": "demo"}, "releases": releases}))
+
+    assert package.versions() == ["b", "a"]
