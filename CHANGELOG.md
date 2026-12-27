@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (the number is allocated at gate time)
+## 0.4.0 - 2026-12-27 (allocated by pm-assist; Breaking: pre-1.0 minor bump)
 
 - **Breaking:** `Package.versions()` now returns versions oldest first, by each version's earliest file with an `upload_time` (versions with no dated file come last, in index order); `release_dates()` follows that order. It was the index's order.
 - `Package`, `PackageError` and `NotFoundError` can be imported from `pypilib` itself.
