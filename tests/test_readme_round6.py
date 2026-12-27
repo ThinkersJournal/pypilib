@@ -146,3 +146,24 @@ def test_cli_usage_error_exits_2(args: list[str]) -> None:
     result = CliRunner().invoke(__main__.main, args)
     assert result.exit_code == 2
     assert "Error:" in result.output
+
+
+def test_a_file_without_a_type_still_dates_its_version_in_versions() -> None:
+    releases = {
+        "1": [{"upload_time": "2024-05-01T00:00:00"}],
+        "2": [{"packagetype": "sdist", "upload_time": "2025-01-01T00:00:00"}],
+    }
+    package = Package("demo", client=Client({"info": {}, "releases": releases}))
+    assert package.versions() == ["1", "2"]
+
+
+_NULL_FIELDS = {"maintainer": None, "maintainer_email": None, "license": None}
+
+
+@pytest.mark.parametrize("method", ["maintainer", "maintainer_email", "license"])
+@pytest.mark.parametrize("info", [{}, _NULL_FIELDS])
+def test_maintainer_and_license_are_empty_string_when_missing_or_null(
+    method: str, info: dict[str, Any]
+) -> None:
+    package = Package("demo", client=Client({"info": info, "releases": {}}))
+    assert getattr(package, method)() == ""
