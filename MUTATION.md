@@ -74,4 +74,4 @@ cosmic-ray 8.9.0 on `src/pypilib` (clean copy of the head), Python 3.14, 60 s pe
 | `==` to `<=` in `if __name__ == "__main__"` | `__main__.py` 26 | equivalent under import by name (reasoned, not proven) |
 | `==` to `is` in the same line | `__main__.py` 26 | equivalent under import by name (reasoned, not proven) |
 
-Real gaps: 0. The annotation survivors of the earlier run no longer appear (annotations are not mutated by this operator set here); the earlier table above is kept for its history.
+Real gaps: 0. The annotation survivors of the earlier run (22) did not appear in this run; I did not establish why. The earlier table above is kept for its history.
