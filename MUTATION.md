@@ -43,3 +43,13 @@ cosmic-ray 8.9.0 on `src/pypilib`, Python 3.14.7, baseline 77 passed first: **12
 ## Rebase note (2026-12-26)
 
 The SHAs above are from before this branch was rebased onto main (\`2f345b3\`, the merged floor-313); they no longer exist on the branch. The counts at \`38f7a59\` (120 listed, 116 killed, 4 survived, 0 timeouts) cover \`src/pypilib\` as it is now: \`git diff 83938e1 85c4ce2 -- src\` (pre- and post-rebase heads) is empty. Later commits: tests (the floor's URL and timeout test, the upload-time string test), \`CLAIMS.md\` and docs; no \`src\`.
+
+## Mutants listed per module (read 2026-12-27 from `cosmic-ray init` on `src/pypilib` at the `features` tree, before this commit; session database, not the earlier runs' reports, which were not kept)
+
+Total 120. A file with 0 has no mutation site (only imports, docstrings, `pass`, or calls), so it is listed and has nothing to mutate; it is not skipped.
+
+| file | mutants listed |
+| --- | --- |
+| `src/pypilib/__init__.py` | 0 |
+| `src/pypilib/__main__.py` | 26 |
+| `src/pypilib/pypilib.py` | 94 |

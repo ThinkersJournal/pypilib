@@ -30,7 +30,8 @@ Usage
 
 ``Package``, ``PackageError`` and ``NotFoundError`` can be imported from ``pypilib`` itself
 (``from pypilib import Package``) or from ``pypilib.pypilib``. There is
-no async interface.
+no async interface, and ``Package`` has no ``version()`` method or ``name`` attribute: read
+``package["info"]["version"]`` and ``package["info"]["name"]``.
 
 ``Package(package_name, pypi=None, client=<shared session>, time_out=5)`` fetches once, when it is
 created, and keeps that response; make a new ``Package`` to refresh it.
@@ -47,7 +48,8 @@ created, and keeps that response; make a new ``Package`` to refresh it.
 - ``time_out``: seconds passed to the client as ``timeout``.
 
 Errors: status 404 raises ``NotFoundError`` (a subclass of ``PackageError``, in the same
-module). Nothing else is checked or wrapped: connection errors, timeouts and a body that is not
+module). Its message is ``package not found: <name>``, and ``Package`` never raises
+``PackageError`` itself. Nothing else is checked or wrapped: connection errors, timeouts and a body that is not
 JSON raise the client's own exceptions, and another error status with a JSON body is not
 detected: its body is stored like any other, so ``versions()`` returns ``[]`` if it has no
 ``releases`` and the methods that read ``info`` raise ``KeyError``. With the default client,
@@ -59,7 +61,7 @@ Methods:
   keys view and as the value under that key; an unknown key raises ``KeyError``. Nothing else of a
   dictionary is provided: ``"info" in package`` is ``False`` (use ``"info" in package.keys()``),
   ``len(package)`` raises ``TypeError``, and there is no ``get`` or ``items``. Do not iterate a ``Package``.
-- ``versions()``: a list of version strings, oldest first, including releases with no files. A
+- ``versions()``: a list of version strings, oldest first, including releases with no files, pre-releases and yanked ones (nothing is filtered out). A
   version is dated by its earliest file with an ``upload_time``; the times are compared as the
   strings the index sends. Versions with the same date keep the index order, and versions with no
   dated file come last, in index order.
@@ -84,7 +86,7 @@ Methods:
   ``None``.
   For both, a missing, null or non-mapping ``project_urls`` counts as empty, and the key is matched
   exactly (``"homepage"`` is not ``"Homepage"``).
-- ``repr(package)`` shows the name from ``info``, as the index spells it. The stored response is not
+- ``repr(package)`` is ``<Package(name=pip)>``: the name from ``info``, as the index spells it, unquoted. The stored response is not
   copied: ``package["info"]`` is the same dictionary each time, so changing it changes what the
   methods read.
 
@@ -92,7 +94,8 @@ The command ``pypilib <name>`` fetches the package and prints ``<Package(name=..
 name as the index spells it, then four lines: ``version: ``, ``summary: ``, ``home page: `` and
 ``author: `` (each empty if the index has no value; ``home page`` and ``author`` are the
 methods of those names). It has no options besides ``--help``, prints nothing and exits 0
-without a name, and ends with a traceback if the package does not exist.
+without a name, and ends with a traceback and exit status 1 if the package does not exist. The ``version:`` line is
+``package["info"]["version"]``.
 ``python -m pypilib <name>`` does the same.
 
 .. github-only
