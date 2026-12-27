@@ -125,3 +125,24 @@ def test_cli_error_is_uncaught_with_empty_stdout_and_exit_1(
     assert result.exit_code == 1
     assert result.stdout == ""
     assert result.exception is error
+
+
+def test_package_cannot_be_built_from_package_data() -> None:
+    with pytest.raises(TypeError):
+        Package("x", package_data={}, client=Client({}))
+
+
+def test_string_body_that_is_not_json_raises_valueerror_not_requestexception() -> None:
+    import json
+
+    with pytest.raises(json.JSONDecodeError) as caught:
+        Package("x", client=Client("not json"))
+    assert isinstance(caught.value, ValueError)
+    assert not isinstance(caught.value, requests.RequestException)
+
+
+@pytest.mark.parametrize("args", [["a", "b"], ["--foo"]])
+def test_cli_usage_error_exits_2(args: list[str]) -> None:
+    result = CliRunner().invoke(__main__.main, args)
+    assert result.exit_code == 2
+    assert "Error:" in result.output

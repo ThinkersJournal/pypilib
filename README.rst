@@ -34,7 +34,7 @@ no async interface, and ``Package`` has no ``version()`` method or ``name`` attr
 ``package["info"]["version"]`` and ``package["info"]["name"]``.
 
 ``Package(package_name, pypi=None, client=<shared session>, time_out=5)`` fetches once, when it is
-created, and keeps that response; make a new ``Package`` to refresh it. ``Package`` is a pydantic ``BaseModel`` whose one field is
+created, and keeps that response; make a new ``Package`` to refresh it. It cannot be built from data you already hold: passing ``package_data=`` raises ``TypeError``. ``Package`` is a pydantic ``BaseModel`` whose one field is
 ``package_data`` (a dictionary); a JSON string returned by ``response.json()`` is parsed again with ``json.loads``.
 
 - ``pypi``: another index, as a URL filled in with ``str.format(package_name=...)``. The default
@@ -56,7 +56,7 @@ module). Its message is ``package not found: <name>``, and ``Package`` never rai
 JSON raise the client's own exceptions, and another error status with a JSON body is not
 detected: its body is stored like any other, so ``versions()`` returns ``[]`` if it has no
 ``releases`` and the methods that read ``info`` raise ``KeyError``. With the default client,
-catch ``requests.RequestException``, which also covers a body that is not JSON. A body that is JSON but not an object (a list, a number or null) raises pydantic's ``ValidationError`` (a ``ValueError``), which it does not cover.
+catch ``requests.RequestException``, which also covers a body that is not JSON. A body that is JSON but not an object (a list, a number or null) raises pydantic's ``ValidationError`` (a ``ValueError``), which it does not cover; neither does it cover the ``json.JSONDecodeError`` (also a ``ValueError``) raised when a custom client's ``json()`` returns a string that is not JSON.
 
 Methods:
 
@@ -98,7 +98,7 @@ The command ``pypilib <name>`` fetches the package and prints ``<Package(name=..
 name as the index spells it, then four lines: ``version: ``, ``summary: ``, ``home page: `` and
 ``author: `` (each empty if the index has no value; ``home page`` and ``author`` are the
 methods of those names). It has no options besides ``--help``, prints nothing and exits 0
-without a name, and any uncaught error (a missing package, a network error, a body that is not JSON) prints a traceback to stderr, leaves stdout empty and exits 1. The ``version:`` line is
+without a name, an extra argument or an unknown option is a usage error (message on stderr, exit 2), and any uncaught error (a missing package, a network error, a body that is not JSON) prints a traceback to stderr, leaves stdout empty and exits 1. The ``version:`` line is
 ``package["info"]["version"]``.
 ``python -m pypilib <name>`` and the ``pypilib`` console script run the same command with the same output and exit
 codes; only the program name in the ``--help`` and usage-error text differs.
