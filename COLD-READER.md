@@ -56,3 +56,6 @@ Not converged: each round still finds new B gaps and, in two repos, a wrong READ
 
 ### Round 6 (fresh Sonnet readers, README-only copy, then a Sonnet code check; not independent), 2026-12-27
 Round 6 (25 guesses; A/B/C/D 16/8/1/0). A = README already answers it or not a real doubt; B = README silent on behaviour a user needs; C = taste or not checkable; D = README sentence wrong against the code. B fixed: `client=None` raises AttributeError, `time_out` unvalidated, redirects/retries/non-404 statuses, live `keys()`, iteration yields field tuples, same-date wording, `str()` vs `repr`, CLI errors to stderr with empty stdout and exit 1. Each B/D has a test, red by hand. Round 7 not yet run.
+
+### Round 7 (fresh Sonnet readers on the round-6 README, then a Sonnet code check; not independent), 2026-12-27
+Round 7 (25 guesses; A/B/C/D 14/9/2/0 by the checker's own total (table rows 15/8/2)). The B items are not yet fixed: the count of B did not fall, so this is not converged; whether to run another round is for pm-ants. The two passes shared a method (both Sonnet).
