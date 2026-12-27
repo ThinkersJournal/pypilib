@@ -35,19 +35,19 @@ HTTP_REQUEST_TIMEOUT = 5  # 5 seconds max to pull data from pypi
 
 
 class PackageError(Exception):
-    """PackageError - generic exception class for any package related error."""
+    """Base class for pypilib's package errors; only NotFoundError is raised today."""
 
     pass
 
 
 class NotFoundError(PackageError):
-    """NotFoundError is a PackageError for packages that don't exist."""
+    """Raised when PyPI answers 404 for the requested package name."""
 
     pass
 
 
 class Package(BaseModel):
-    """Represents a package from PyPI."""
+    """A package from PyPI: a pydantic model holding the JSON metadata in package_data."""
 
     package_data: dict[str, Any]
 
@@ -59,7 +59,13 @@ class Package(BaseModel):
         time_out: PositiveInt = HTTP_REQUEST_TIMEOUT,
         **data: Any,
     ) -> None:
-        """Load package metadata from PyPI."""
+        """Load package metadata from PyPI.
+
+        The URL is ``pypi`` (default DEFAULT_PYPI) formatted with ``package_name`` and fetched
+        with ``client.get`` (default a requests session) and ``time_out`` seconds (default 5).
+        Raises NotFoundError on a 404 response. A response body that is a JSON string is
+        parsed again.
+        """
         if pypi is None:
             pypi = DEFAULT_PYPI
         response = client.get(url=pypi.format(package_name=package_name), timeout=time_out)
@@ -194,7 +200,7 @@ class HTTPResponse(Protocol):
 
     @abstractmethod
     def json(self) -> Any:
-        """Return the response body as JSON text."""
+        """Return the parsed JSON body (a str body is parsed again by Package)."""
         raise NotImplementedError
 
 
