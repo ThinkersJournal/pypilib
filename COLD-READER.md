@@ -49,3 +49,7 @@ Stop rule not met: B gaps remain, so this is "stopped at round 4, not converged"
 
 ### After round 4 (2026-12-27)
 B gaps 10, 15, 20, 23, 24, 25 each now have a README sentence and a test red by hand (20 was already worded by the earlier fix). Round 5 on the new text not yet run.
+
+### Round 5 (fresh Sonnet readers, README-only copy, then a second Sonnet code check; not independent), 2026-12-27
+Round 5 (25 guesses; kinds A/B/C/D 17/5/2/1). D: the README said any other `{...}` in `pypi` raises KeyError (`{}` and `{0}` raise IndexError, an unmatched brace ValueError) - fixed with tests. B fixed: pydantic model and double JSON parse, dating by truthy `upload_time`, the exact `author_email()` bracket rule, `repr` raising KeyError, module vs console script. Round 6 not run.
+Not converged: each round still finds new B gaps and, in two repos, a wrong README sentence (D); stopped at round 5 by this lane, not by the stop rule.

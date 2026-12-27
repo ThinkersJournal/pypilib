@@ -33,7 +33,7 @@ class Client:
         return self.response
 
 
-def make(body: dict[str, Any]) -> Package:
+def make(body: Any) -> Package:
     return Package("demo", client=Client(body))
 
 
@@ -95,3 +95,84 @@ def test_package_has_no_version_method_or_name_attribute() -> None:
     package = make({"info": {"name": "pip", "version": "1.0"}})
     assert not hasattr(package, "version")
     assert not hasattr(package, "name")
+
+
+@pytest.mark.parametrize(
+    ("template", "error"),
+    [
+        ("http://x/{foo}", KeyError),
+        ("http://x/{}", IndexError),
+        ("http://x/{0}", IndexError),
+        ("http://x/{", ValueError),
+    ],
+)
+def test_a_bad_pypi_template_raises_what_str_format_raises(template: str, error: type) -> None:
+    with pytest.raises(error):
+        Package("demo", pypi=template, client=Client({"info": {}}))
+
+
+def test_doubled_braces_in_the_pypi_template_are_literal() -> None:
+    seen: list[str] = []
+
+    class Spy(Client):
+        def get(self, url: str, timeout: float) -> Response:
+            seen.append(url)
+            return super().get(url, timeout)
+
+    Package("demo", pypi="http://x/{{a}}/{package_name}", client=Spy({"info": {}}))
+    assert seen == ["http://x/{a}/demo"]
+
+
+def test_package_is_a_pydantic_model_and_a_json_string_body_is_parsed_again() -> None:
+    from pydantic import BaseModel, ValidationError
+
+    assert issubclass(Package, BaseModel)
+    assert make('{"info": {"name": "x"}}')["info"] == {"name": "x"}
+    with pytest.raises(ValidationError):
+        make("[1]")
+
+
+def test_a_file_is_dated_only_if_upload_time_is_truthy() -> None:
+    for empty in (None, ""):
+        package = make(
+            {
+                "releases": {
+                    "1": [{"upload_time": empty}],
+                    "2": [{"packagetype": "sdist"}],
+                    "3": [{"upload_time": "2021-01-01"}],
+                }
+            }
+        )
+        assert package.versions() == ["3", "1", "2"]
+
+
+def test_author_email_needs_both_brackets_but_not_their_order() -> None:
+    def email(value: str) -> str:
+        return make({"info": {"author_email": value}}).author_email()
+
+    assert email("a> <b") == "b"
+    assert email("a>b<c") == "c"
+    assert email("a<b") == "a<b"
+    assert email("a>b") == "a>b"
+
+
+def test_repr_raises_keyerror_without_info_or_name() -> None:
+    for body in ({"error": "x"}, {"info": {}}):
+        with pytest.raises(KeyError):
+            repr(make(body))
+
+
+def test_module_and_console_script_run_the_same_main() -> None:
+    import tomllib
+    from pathlib import Path
+
+    path = Path(__file__).parents[1] / "pyproject.toml"
+    pyproject = tomllib.loads(path.read_text("utf-8"))
+    assert pyproject["project"]["scripts"]["pypilib"] == "pypilib.__main__:main"
+    outputs = [
+        CliRunner().invoke(__main__.main, ["--help"], prog_name=name).output
+        for name in ("pypilib", "python -m pypilib")
+    ]
+    assert outputs[0] != outputs[1]
+    normal = [o.replace("python -m pypilib", "pypilib") for o in outputs]
+    assert normal[0] == normal[1]
