@@ -53,3 +53,6 @@ B gaps 10, 15, 20, 23, 24, 25 each now have a README sentence and a test red by 
 ### Round 5 (fresh Sonnet readers, README-only copy, then a second Sonnet code check; not independent), 2026-12-27
 Round 5 (25 guesses; kinds A/B/C/D 17/5/2/1). D: the README said any other `{...}` in `pypi` raises KeyError (`{}` and `{0}` raise IndexError, an unmatched brace ValueError) - fixed with tests. B fixed: pydantic model and double JSON parse, dating by truthy `upload_time`, the exact `author_email()` bracket rule, `repr` raising KeyError, module vs console script. Round 6 not run.
 Not converged: each round still finds new B gaps and, in two repos, a wrong README sentence (D); stopped at round 5 by this lane, not by the stop rule.
+
+### Round 6 (fresh Sonnet readers, README-only copy, then a Sonnet code check; not independent), 2026-12-27
+Round 6 (25 guesses; A/B/C/D 16/8/1/0). A = README already answers it or not a real doubt; B = README silent on behaviour a user needs; C = taste or not checkable; D = README sentence wrong against the code. B fixed: `client=None` raises AttributeError, `time_out` unvalidated, redirects/retries/non-404 statuses, live `keys()`, iteration yields field tuples, same-date wording, `str()` vs `repr`, CLI errors to stderr with empty stdout and exit 1. Each B/D has a test, red by hand. Round 7 not yet run.

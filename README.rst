@@ -46,12 +46,13 @@ created, and keeps that response; make a new ``Package`` to refresh it. ``Packag
 - ``client``: your own HTTP client, by default a shared ``requests.Session`` created when the module
   is imported (no thread-safety is promised). It is an object with a ``get`` method, called as
   ``get(url=..., timeout=...)``, and must return an object with ``json()``. A ``status_code``
-  attribute, if present, is used to detect 404.
-- ``time_out``: seconds passed to the client as ``timeout``.
+  attribute, if present, is used to detect 404. ``client=None`` does not select the default: it raises
+  ``AttributeError``, so leave the argument out.
+- ``time_out``: seconds passed to the client as ``timeout``, as given and not validated (``0`` or ``None`` reach the client unchanged).
 
 Errors: status 404 raises ``NotFoundError`` (a subclass of ``PackageError``, in the same
 module). Its message is ``package not found: <name>``, and ``Package`` never raises
-``PackageError`` itself. Nothing else is checked or wrapped: connection errors, timeouts and a body that is not
+``PackageError`` itself. Nothing else is checked or wrapped (the default client follows redirects and does not retry): connection errors, timeouts and a body that is not
 JSON raise the client's own exceptions, and another error status with a JSON body is not
 detected: its body is stored like any other, so ``versions()`` returns ``[]`` if it has no
 ``releases`` and the methods that read ``info`` raise ``KeyError``. With the default client,
@@ -59,14 +60,14 @@ catch ``requests.RequestException``, which also covers a body that is not JSON. 
 
 Methods:
 
-- ``package.keys()`` and ``package["info"]``: the top level of the JSON response, as a dictionary
-  keys view and as the value under that key; an unknown key raises ``KeyError``. Nothing else of a
+- ``package.keys()`` and ``package["info"]``: the top level of the JSON response, as a live dictionary
+  keys view (it shows later changes to the stored data) and as the value under that key; an unknown key raises ``KeyError``. Nothing else of a
   dictionary is provided: ``"info" in package`` is ``False`` (use ``"info" in package.keys()``),
-  ``len(package)`` raises ``TypeError``, and there is no ``get`` or ``items``. Do not iterate a ``Package``.
+  ``len(package)`` raises ``TypeError``, and there is no ``get`` or ``items``. Iterating a ``Package`` yields pydantic field tuples such as ``('package_data', {...})``, not keys.
 - ``versions()``: a list of version strings, oldest first, including releases with no files, pre-releases and yanked ones (nothing is filtered out). A
   version is dated by its earliest file with an ``upload_time``; the times are compared as the
   strings the index sends. A file counts as dated only if its ``upload_time`` is truthy, so a missing, null or empty-string
-  ``upload_time`` is ignored for dating, and a version with no such file is undated. Versions with the same date keep the index order, and versions with no
+  ``upload_time`` is ignored for dating, and a version with no such file is undated. Versions whose earliest ``upload_time`` strings are identical keep the index order, and versions with no
   dated file come last, in index order.
 - ``release_dates()``: ``{version: {package_type: {"upload_time": str}}}``, with the versions in the
   order of ``versions()``, where
@@ -89,7 +90,7 @@ Methods:
   ``None``.
   For both, a missing, null or non-mapping ``project_urls`` counts as empty, and the key is matched
   exactly (``"homepage"`` is not ``"Homepage"``).
-- ``repr(package)`` is ``<Package(name=pip)>``: the name from ``info``, as the index spells it, unquoted. It raises ``KeyError`` if ``info`` or ``name`` is missing (for example a stored non-404 error body), so ``pprint`` and logging of such a ``Package`` fail too. The stored response is not
+- ``repr(package)`` is ``<Package(name=pip)>``: the name from ``info``, as the index spells it, unquoted. It raises ``KeyError`` if ``info`` or ``name`` is missing (for example a stored non-404 error body), so ``pprint`` and logging of such a ``Package`` fail too. ``str(package)`` is not the repr: it prints ``package_data={...}`` with the whole dictionary. The stored response is not
   copied: ``package["info"]`` is the same dictionary each time, so changing it changes what the
   methods read.
 
@@ -97,7 +98,7 @@ The command ``pypilib <name>`` fetches the package and prints ``<Package(name=..
 name as the index spells it, then four lines: ``version: ``, ``summary: ``, ``home page: `` and
 ``author: `` (each empty if the index has no value; ``home page`` and ``author`` are the
 methods of those names). It has no options besides ``--help``, prints nothing and exits 0
-without a name, and ends with a traceback and exit status 1 if the package does not exist. The ``version:`` line is
+without a name, and any uncaught error (a missing package, a network error, a body that is not JSON) prints a traceback to stderr, leaves stdout empty and exits 1. The ``version:`` line is
 ``package["info"]["version"]``.
 ``python -m pypilib <name>`` and the ``pypilib`` console script run the same command with the same output and exit
 codes; only the program name in the ``--help`` and usage-error text differs.
