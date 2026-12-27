@@ -70,11 +70,11 @@ Methods:
   sends UTC without an offset, as in ``2024-02-03T09:53:09``. A version with no files maps to ``{}``. Yanked files are listed like any other.
 - ``author()``: the ``author`` field, or else (when ``author`` is empty, missing or null) the text before the first ``<`` in ``author_email``, without surrounding spaces,
   (``Ann <a@x>, Bo <b@x>`` gives ``Ann``; ``a@x, Bo <b@x>`` gives ``a@x, Bo``), or else ``""`` (also when ``author_email`` has no ``<``). A missing or null
-  field counts as empty, here and in the methods below that fall back to ``""`` or ``None`` (not in
-  ``summary()``, ``description()`` and ``package_url()``, which return a null as sent and raise
-  ``KeyError`` when the field is missing).
-- ``author_email()``: the address in ``author_email`` (the first, if it lists several), the
-  field as sent if it has no ``<...>``, or ``""``.
+  field counts as empty, here and in every method that falls back to ``""`` or ``None``; ``summary()``, ``description()`` and
+  ``package_url()`` do not fall back: they return a null as sent and raise ``KeyError`` when the field is missing.
+- ``author_email()``: the text between the first ``<`` and the first ``>`` after it in ``author_email``
+  (``Ann <a@x>, Bo <b@x>`` gives ``a@x``; ``a@x, Bo <b@x>`` gives ``b@x``), the field as sent if it has no
+  ``<`` and ``>``, or ``""``.
 - ``maintainer()``, ``maintainer_email()``, ``license()``: the field as sent (an address is not
   extracted), or ``""``.
 - ``summary()``, ``description()``, ``package_url()``: the field exactly as the index sends it, so ``None``
