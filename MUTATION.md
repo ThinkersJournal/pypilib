@@ -62,3 +62,16 @@ Total 120. A file with 0 has no mutation site (only imports, docstrings, `pass`,
 (src/pypilib/__init__.py, 0)
 control: (src/pypilib/pypilib.py, 94)
 ```
+
+## Re-run at a96b7de (2026-12-27)
+
+cosmic-ray 8.9.0 on `src/pypilib` (clean copy of the head), Python 3.14, 60 s per mutant, baseline pytest 11.9 s through `uv run` (passed first): **120 listed, 4 survived, 116 did not survive** (the report does not split killed from timed out here). Survivors, read from the report diffs:
+
+| Mutant | Line | Class |
+|---|---|---|
+| `maxsplit=1` to `2` in `author` | `pypilib.py` 125 | equivalent: only the first piece is read |
+| `maxsplit=1` to `2` in `author_email` | `pypilib.py` 140 | equivalent: only the first piece is read |
+| `==` to `<=` in `if __name__ == "__main__"` | `__main__.py` 26 | equivalent under import by name (reasoned, not proven) |
+| `==` to `is` in the same line | `__main__.py` 26 | equivalent under import by name (reasoned, not proven) |
+
+Real gaps: 0. The annotation survivors of the earlier run no longer appear (annotations are not mutated by this operator set here); the earlier table above is kept for its history.
