@@ -82,3 +82,8 @@ def test_an_address_with_two_opening_brackets_keeps_what_follows_the_first() -> 
 
     assert odd.author_email() == "a<b"
     assert odd.author() == "Ann"
+
+
+def test_author_email_is_the_text_inside_the_first_angle_pair_not_the_first_address() -> None:
+    assert package(author_email="Ann <a@x>, Bo <b@x>").author_email() == "a@x"
+    assert package(author_email="a@x, Bo <b@x>").author_email() == "b@x"

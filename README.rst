@@ -28,17 +28,21 @@ Usage
        raise SystemExit("no such package")
    print(package.versions())
 
-Import from ``pypilib.pypilib``; the top-level ``pypilib`` package exports nothing. There is
-no async interface.
+``Package``, ``PackageError`` and ``NotFoundError`` can be imported from ``pypilib`` itself
+(``from pypilib import Package``) or from ``pypilib.pypilib``. There is
+no async interface, and ``Package`` has no ``version()`` method or ``name`` attribute: read
+``package["info"]["version"]`` and ``package["info"]["name"]``.
 
 ``Package(package_name, pypi=None, client=<shared session>, time_out=5)`` fetches once, when it is
-created, and keeps that response; make a new ``Package`` to refresh it.
+created, and keeps that response; make a new ``Package`` to refresh it. ``Package`` is a pydantic ``BaseModel`` whose one field is
+``package_data`` (a dictionary); a JSON string returned by ``response.json()`` is parsed again with ``json.loads``.
 
 - ``pypi``: another index, as a URL filled in with ``str.format(package_name=...)``. The default
   is ``https://pypi.org/pypi/{package_name}/json``. The name is inserted as given (not quoted or
   normalised), and the
   index must answer in PyPI's JSON shape. A URL with no ``{package_name}`` is used as it is; any
-  other ``{...}`` raises ``KeyError``.
+  other named field such as ``{foo}`` raises ``KeyError`` (``{}`` and ``{0}`` raise ``IndexError``,
+  an unmatched brace ``ValueError``, and ``{{`` and ``}}`` give literal braces, all as in ``str.format``).
 - ``client``: your own HTTP client, by default a shared ``requests.Session`` created when the module
   is imported (no thread-safety is promised). It is an object with a ``get`` method, called as
   ``get(url=..., timeout=...)``, and must return an object with ``json()``. A ``status_code``
@@ -46,7 +50,8 @@ created, and keeps that response; make a new ``Package`` to refresh it.
 - ``time_out``: seconds passed to the client as ``timeout``.
 
 Errors: status 404 raises ``NotFoundError`` (a subclass of ``PackageError``, in the same
-module). Nothing else is checked or wrapped: connection errors, timeouts and a body that is not
+module). Its message is ``package not found: <name>``, and ``Package`` never raises
+``PackageError`` itself. Nothing else is checked or wrapped: connection errors, timeouts and a body that is not
 JSON raise the client's own exceptions, and another error status with a JSON body is not
 detected: its body is stored like any other, so ``versions()`` returns ``[]`` if it has no
 ``releases`` and the methods that read ``info`` raise ``KeyError``. With the default client,
@@ -58,19 +63,23 @@ Methods:
   keys view and as the value under that key; an unknown key raises ``KeyError``. Nothing else of a
   dictionary is provided: ``"info" in package`` is ``False`` (use ``"info" in package.keys()``),
   ``len(package)`` raises ``TypeError``, and there is no ``get`` or ``items``. Do not iterate a ``Package``.
-- ``versions()``: a list of version strings, in the order the index returns them (not sorted),
-  including releases with no files.
-- ``release_dates()``: ``{version: {package_type: {"upload_time": str}}}``, where
+- ``versions()``: a list of version strings, oldest first, including releases with no files, pre-releases and yanked ones (nothing is filtered out). A
+  version is dated by its earliest file with an ``upload_time``; the times are compared as the
+  strings the index sends. A file counts as dated only if its ``upload_time`` is truthy, so a missing, null or empty-string
+  ``upload_time`` is ignored for dating, and a version with no such file is undated. Versions with the same date keep the index order, and versions with no
+  dated file come last, in index order.
+- ``release_dates()``: ``{version: {package_type: {"upload_time": str}}}``, with the versions in the
+  order of ``versions()``, where
   ``package_type`` is for example ``"sdist"`` or ``"bdist_wheel"``. If a version has several
   files of one type, the last one listed wins. A file with no ``packagetype`` is skipped. The time is the string the index sends (``None`` if it sends none); pypi.org
   sends UTC without an offset, as in ``2024-02-03T09:53:09``. A version with no files maps to ``{}``. Yanked files are listed like any other.
 - ``author()``: the ``author`` field, or else (when ``author`` is empty, missing or null) the text before the first ``<`` in ``author_email``, without surrounding spaces,
   (``Ann <a@x>, Bo <b@x>`` gives ``Ann``; ``a@x, Bo <b@x>`` gives ``a@x, Bo``), or else ``""`` (also when ``author_email`` has no ``<``). A missing or null
-  field counts as empty, here and in the methods below that fall back to ``""`` or ``None`` (not in
-  ``summary()``, ``description()`` and ``package_url()``, which return a null as sent and raise
-  ``KeyError`` when the field is missing).
-- ``author_email()``: the address in ``author_email`` (the first, if it lists several), the
-  field as sent if it has no ``<...>``, or ``""``.
+  field counts as empty, here and in every method that falls back to ``""`` or ``None``; ``summary()``, ``description()`` and
+  ``package_url()`` do not fall back: they return a null as sent and raise ``KeyError`` when the field is missing.
+- ``author_email()``: if ``author_email`` contains both ``<`` and ``>`` anywhere (in either order), the text after the
+  first ``<`` up to the first ``>`` after it, or to the end if none follows (``Ann <a@x>, Bo <b@x>`` gives ``a@x``;
+  ``a@x, Bo <b@x>`` gives ``b@x``; ``a> <b`` gives ``b``); otherwise the field as sent, or ``""`` if it is missing or null.
 - ``maintainer()``, ``maintainer_email()``, ``license()``: the field as sent (an address is not
   extracted), or ``""``.
 - ``summary()``, ``description()``, ``package_url()``: the field exactly as the index sends it, so ``None``
@@ -80,14 +89,18 @@ Methods:
   ``None``.
   For both, a missing, null or non-mapping ``project_urls`` counts as empty, and the key is matched
   exactly (``"homepage"`` is not ``"Homepage"``).
-- ``repr(package)`` shows the name from ``info``, as the index spells it. The stored response is not
+- ``repr(package)`` is ``<Package(name=pip)>``: the name from ``info``, as the index spells it, unquoted. It raises ``KeyError`` if ``info`` or ``name`` is missing (for example a stored non-404 error body), so ``pprint`` and logging of such a ``Package`` fail too. The stored response is not
   copied: ``package["info"]`` is the same dictionary each time, so changing it changes what the
   methods read.
 
 The command ``pypilib <name>`` fetches the package and prints ``<Package(name=...)>``, using the
-name as the index spells it. It has no options besides ``--help``, prints nothing and exits 0
-without a name, and ends with a traceback if the package does not exist.
-``python -m pypilib <name>`` does the same.
+name as the index spells it, then four lines: ``version: ``, ``summary: ``, ``home page: `` and
+``author: `` (each empty if the index has no value; ``home page`` and ``author`` are the
+methods of those names). It has no options besides ``--help``, prints nothing and exits 0
+without a name, and ends with a traceback and exit status 1 if the package does not exist. The ``version:`` line is
+``package["info"]["version"]``.
+``python -m pypilib <name>`` and the ``pypilib`` console script run the same command with the same output and exit
+codes; only the program name in the ``--help`` and usage-error text differs.
 
 .. github-only
 

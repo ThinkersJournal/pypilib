@@ -125,12 +125,13 @@ def test_method_returns_its_own_field(package: Package, method: str) -> None:
     assert getattr(package, method)() == RESPONSE["info"][method]
 
 
-def test_command_prints_only_the_name(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_command_prints_five_lines(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(__main__, "Package", lambda package_name: Package(
         package_name, client=Client()
     ))
     result = CliRunner().invoke(__main__.main, ["demo"])
-    assert result.output == "<Package(name=demo)>\n"
+    assert result.output.splitlines()[0] == "<Package(name=demo)>"
+    assert len(result.output.splitlines()) == 5
 
 
 @pytest.mark.parametrize("info", [{"author_email": None, "author": None}, {}])

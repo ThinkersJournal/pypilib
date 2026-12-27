@@ -1,8 +1,8 @@
 # Roadmap
 
-1. Export `Package` from `pypilib` itself.
-2. Make the command print more than the package name.
-3. Sort `versions()` by release date.
+1. Done (branch `features`): `Package`, `PackageError` and `NotFoundError` are exported from `pypilib`.
+2. Done (branch `features`): the command prints the name line, then version, summary, home page and author.
+3. Done (branch `features`): `versions()` is oldest first by each version's earliest dated file (undated last); `release_dates()` follows that order. Opinion: Breaking (the order of an existing result changes).
 4. Done: `pypi_model` removed (it rejected real PyPI responses and nothing imported it).
 5. Done: the 14 tests that read pip use a response recorded 2026-12-24 (`tests/data/pip.json`, the full pypi.org reply, 244 KB); one test, marked `network`, reads pypi.org. Suite offline (sockets blocked, `-m "not network"`): 67 passed; each of `test_versions` and `test_summary` fails when its method is broken by hand.
 6. A fresh reader given only the README uses the library with no guesses; fix what they guess.
